@@ -166,6 +166,15 @@ nav button span{white-space:nowrap}
 .ii{font-size:13px;color:var(--blue-d);font-weight:900}
 .verdict b i{font-style:normal;font-size:15px;opacity:.7;vertical-align:middle}
 .shed{border-color:var(--blue);margin:8px 0;padding:12px}
+.shopit{display:grid;grid-template-columns:44px 1fr 16px;gap:10px;align-items:center;padding:12px 0;border-top:2px dashed var(--line)}
+.shopit:first-child{border-top:none}
+.sic{font-size:26px;width:44px;height:44px;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center}
+.stx b{display:block;font-size:16px}.stx span{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px;font-weight:700}
+.sgo{color:var(--muted);font-size:22px}
+.shopcats .chip{padding:9px 12px}
+.qtax{margin-top:12px;background:var(--card2);border-radius:14px;padding:10px 12px}
+.qtax b{display:block;font-size:14px}.qtax>span{display:block;font-size:13px;color:var(--muted);margin-top:3px;font-weight:700}
+@media (max-width:370px){ nav button{font-size:10px} nav button i{font-size:20px} }
 </style>
 </head>
 <body>
@@ -378,7 +387,7 @@ function computeAll(){
   }
   return {byDay,short};
 }
-const loggedDay = k => S.income.some(e=>e.date===k)||S.out.some(e=>e.date===k)||S.off.includes(k);
+const loggedDay = k => S.income.some(e=>e.date===k)||S.out.some(e=>e.date===k)||S.off.includes(k)||(S.shifts||[]).some(x=>x.e!=null&&x.date===k);
 function streak(){ let k=todayKey(),n=0; if(!loggedDay(k)) k=addDays(k,-1); while(loggedDay(k)){n++;k=addDays(k,-1);} return n; }
 const spentFrom = (pile,from='0000',to='9999') => S.out.filter(e=>e.pile===pile&&e.date>=from&&e.date<=to).reduce((a,e)=>a+e.amount,0);
 function onHand(calc,pile){ let x=0; Object.values(calc.byDay).forEach(d=>x+= pile==='tax' ? (d.tax||0) : (d.alloc[pile]||0)); return x-spentFrom(pile); }
@@ -455,7 +464,7 @@ Object.assign(T.en,{
   d_bigQ:'That is {0} miles in one shift. Is that right?', d_ended:'Shift saved: {0} mi', d_started:'Shift started. Drive safe.',
   d_past:'Add a past shift', d_hours:'Hours (optional)', d_addShift:'Add shift', d_onBanner:'🚗 On shift · tap to end it',
   d_made:'What you made this shift $', d_madeHint:'Total from all your apps, tips included. Goes straight into Money in.', d_noPayQ:'You did not type what you made. End the shift anyway? You can add it later by tapping the shift.',
-  d_editStart:'Fix start odometer', d_editStartQ:'Start odometer for this shift?',
+  d_editStart:'Fix start odometer', d_longQ:'This shift has been running {0} hours. Forgot to end it? Type the hours you actually drove (or leave blank to keep it).', d_editStartQ:'Start odometer for this shift?',
   d_check:'🤔 Worth it?', d_pay:'Offer pay $', d_miles:'Total miles', d_home:'Heading home', d_out:'Going out',
   d_take:'TAKE IT', d_pass:'PASS', d_close:'CLOSE CALL', d_perMi:'{0} per mile · your line is {1}', d_need:'At {0} miles you want at least {1}',
   d_chkHint:'Count all the miles: to the store plus to the customer. Tap the result to see how it decides.',
@@ -488,7 +497,7 @@ Object.assign(T.es,{
   d_bigQ:'Eso son {0} millas en un turno. ¿Es correcto?', d_ended:'Turno guardado: {0} mi', d_started:'Turno empezado. Maneja con cuidado.',
   d_past:'Añadir un turno pasado', d_hours:'Horas (opcional)', d_addShift:'Añadir turno', d_onBanner:'🚗 En turno · toca para terminarlo',
   d_made:'Lo que ganaste en este turno $', d_madeHint:'El total de todas tus apps, con propinas. Entra directo a Dinero que entra.', d_noPayQ:'No escribiste lo que ganaste. ¿Terminar el turno de todas formas? Puedes añadirlo después tocando el turno.',
-  d_editStart:'Corregir odómetro inicial', d_editStartQ:'¿Odómetro inicial de este turno?',
+  d_editStart:'Corregir odómetro inicial', d_longQ:'Este turno lleva {0} horas. ¿Se te olvidó terminarlo? Escribe las horas que de verdad manejaste (o déjalo en blanco para dejarlo igual).', d_editStartQ:'¿Odómetro inicial de este turno?',
   d_check:'🤔 ¿Vale la pena?', d_pay:'Pago de la oferta $', d_miles:'Millas en total', d_home:'Voy para casa', d_out:'Voy saliendo',
   d_take:'TÓMALA', d_pass:'PÁSALA', d_close:'CASI', d_perMi:'{0} por milla · tu mínimo es {1}', d_need:'Para {0} millas quieres por lo menos {1}',
   d_chkHint:'Cuenta todas las millas: hasta la tienda más hasta el cliente. Toca el resultado para ver cómo decide.',
@@ -557,7 +566,9 @@ function linkPay(x, amt){ amt = r2(amt || 0); const e = x.inc && S.income.find(i
 function endShift(){ const a = activeShift(); if(!a) return; const e = odoVal('odoIn'); if(!e) return toast(t('d_needOdo'));
   if(e < a.s) return toast(t('d_badEnd', fmtMi(a.s))); if(e - a.s > 800 && !confirm(t('d_bigQ', fmtMi(e - a.s)))) return;
   const pay = numIn('payIn'); if(!pay && !confirm(t('d_noPayQ'))) return;
-  a.e = e; a.t1 = Date.now(); linkPay(a, pay); ['odoIn','payIn'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  a.e = e; a.t1 = Date.now(); const hrs = (a.t1 - a.t0) / 3.6e6;
+  if(hrs > 14){ const h = parseFloat(prompt(t('d_longQ', fmtHr(hrs)), '')); if(h > 0 && h < hrs) a.hrs = Math.round(h * 100) / 100; }
+  linkPay(a, pay); ['odoIn','payIn'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
   save(); burst(pay ? ['🚗','💰','🪙','⭐'] : ['🚗','💨','⭐'], pay ? 16 : 10); toast(t('d_ended', fmtMi(e - a.s))); render(); }
 function cancelShift(){ const a = activeShift(); if(!a || !confirm(t('d_cancelQ'))) return; S.shifts = S.shifts.filter(x => x !== a); save(); render(); }
 function fixStart(){ const a = activeShift(); if(!a) return; const v = parseFloat(String(prompt(t('d_editStartQ'), a.s) || '').replace(/,/g, '')); if(!(v > 0)) return; a.s = Math.round(v * 10) / 10; save(); toast(t('saved')); render(); }
@@ -662,6 +673,7 @@ function viewDrive(){
   const tax = `
   <div class="card"><h2>${t('d_tax')}</h2>
     <div class="tap" onclick="info('ded')"><div class="mid">${t('d_ded', $(ded))} <span class="ii">ⓘ</span></div><div class="muted" style="margin-top:4px">${t('d_yrMi', fmtMi(yrMi), yr)}</div></div>
+    ${taxQuarterHtml()}
     <button class="btn ghost" style="margin-top:10px" onclick="exportMiles()">${t('d_csv')}</button>
     <div class="hint">${t('d_dedHint')}</div></div>`;
   const fund = FUND.link ? `
@@ -744,10 +756,66 @@ function tapSrc(i){ const s = _srcs[i], [a, b] = _monRange; const inc = S.income
   sheet(t('t_srcT', esc(s)), inc.map(e => `<div class="entry"><span>${nice(e.date)}</span><b class="green">+${$(e.amount)}</b></div>`).join('')); }
 function tapLogDay(k){ tapWeekDay(k); }
 
-const NAVI={today:'🏠',drive:'🚗',plan:'✅',week:'📊',history:'🧾',setup:'⚙️'};
+/* ---------- shop: driver gear (Amazon Associates links) ---------- */
+// Put your Amazon Associates tracking ID here (looks like name-20). Empty = plain links, no affiliate disclosure shown.
+const SHOP = { tag:'' };
+const SHOP_CATS = [
+  { ic:'👜', en:'Bags', es:'Bolsas', items:[
+    ['🔥','Insulated delivery bag','Bolsa térmica de delivery','Keeps food hot and stops spills. A 15 to 16 inch bag fits most restaurant orders.','Mantiene la comida caliente y evita derrames. Una de 15 a 16 pulgadas sirve para casi todas las órdenes.','insulated food delivery bag large'],
+    ['🍕','Pizza delivery bag','Bolsa para pizza','Regular bags often do not fit pizza boxes. Get this if you take pizza orders.','Las bolsas normales muchas veces no caben cajas de pizza. Cómprala si tomas órdenes de pizza.','pizza delivery bag insulated'],
+    ['📦','Catering / XL bag','Bolsa XL para catering','For big orders and stacked deliveries. Big orders tend to tip more.','Para órdenes grandes y varias entregas a la vez. Las órdenes grandes suelen dejar más propina.','catering delivery bag extra large insulated'],
+    ['🥤','Drink carrier','Portavasos para bebidas','Stops drinks from tipping over on turns. Fewer spills, fewer bad ratings.','Evita que las bebidas se viren en las curvas. Menos derrames, menos malas calificaciones.','delivery drink carrier car cup holder'],
+    ['🧊','Cooler bag for groceries','Bolsa fría para compras','For Spark, Instacart and grocery orders with cold or frozen items.','Para Spark, Instacart y compras con cosas frías o congeladas.','insulated grocery tote bag collapsible']]},
+  { ic:'📱', en:'Phone', es:'Teléfono', items:[
+    ['🧲','Magnetic phone mount','Soporte magnético','Phone snaps on and off in one second. Keeps your eyes up and hands on the wheel.','El teléfono se pone y se quita en un segundo. Ojos en la calle, manos en el volante.','magsafe car phone mount dashboard'],
+    ['🥤','Cup holder phone mount','Soporte para portavasos','No suction cup that falls off in the heat. Good if your dash is curved.','Sin ventosa que se cae con el calor. Bueno si tu tablero es curvo.','cup holder phone mount car'],
+    ['⚡','Fast car charger (USB-C)','Cargador rápido de carro (USB-C)','Navigation plus two apps drains the battery fast. A real fast charger keeps up.','Navegación más dos apps gastan la batería rápido. Un cargador rápido de verdad aguanta.','usb c fast car charger dual port'],
+    ['🔋','Power bank 20,000 mAh','Batería portátil 20,000 mAh','Backup for when the car charger quits or the cord breaks mid-dash.','Respaldo para cuando el cargador del carro falla o el cable se rompe en pleno turno.','power bank 20000mah usb c fast charging'],
+    ['🔌','Braided charging cables','Cables trenzados','Cheap cables fray from the constant plugging in and out. Braided ones last.','Los cables baratos se rompen de tanto conectar y desconectar. Los trenzados duran.','braided usb c cable 6ft 2 pack']]},
+  { ic:'🚗', en:'Car', es:'Carro', items:[
+    ['📹','Dash cam','Cámara para el carro','Video proof if someone hits you or a customer makes a claim.','Prueba en video si alguien te choca o un cliente hace un reclamo.','dash cam front and rear'],
+    ['🛞','Portable tire inflator','Inflador de llantas portátil','Low tires cost gas money and can end a shift. Plugs into the car.','Llantas bajas gastan gasolina y pueden terminar tu turno. Se conecta al carro.','portable tire inflator cordless'],
+    ['🔋','Jump starter','Arrancador de batería','Dead battery? Start the car yourself without waiting for someone.','¿Batería muerta? Prende el carro tú mismo sin esperar a nadie.','portable car jump starter'],
+    ['🔧','OBD2 code reader','Lector de códigos OBD2','Check engine light on? See what it means before paying a shop.','¿Se prendió la luz del motor? Mira qué significa antes de pagarle a un taller.','obd2 scanner bluetooth'],
+    ['💺','Seat covers','Fundas para asientos','Protects seats from spills and wear when you are in and out all day.','Protege los asientos de derrames y desgaste cuando entras y sales todo el día.','car seat covers waterproof'],
+    ['🗂️','Trunk organizer','Organizador de baúl','Keeps bags upright so orders do not slide around.','Mantiene las bolsas paradas para que las órdenes no se muevan.','trunk organizer collapsible'],
+    ['🗑️','Car trash can','Basurero para el carro','Receipts, cups and bags pile up fast. Keeps the car clean for you.','Recibos, vasos y bolsas se acumulan rápido. Mantiene el carro limpio.','car trash can leakproof']]},
+  { ic:'🧥', en:'You', es:'Tú', items:[
+    ['🔦','Flashlight','Linterna','Dark porches and house numbers you cannot see at night.','Portales oscuros y números de casa que no se ven de noche.','rechargeable flashlight small bright'],
+    ['🦺','Reflective vest','Chaleco reflectivo','Be seen walking up to doors at night.','Que te vean caminando a las puertas de noche.','reflective safety vest'],
+    ['🌧️','Rain jacket','Chaqueta para lluvia','Rain nights pay more. Stay dry for them.','Las noches de lluvia pagan más. Mantente seco.','packable rain jacket'],
+    ['🧤','Touchscreen gloves','Guantes para pantalla','Winter dashing without taking your gloves off to tap the phone.','Para trabajar en invierno sin quitarte los guantes para usar el teléfono.','touchscreen winter gloves'],
+    ['💧','Insulated water bottle','Botella térmica','Long shifts, hot cars. Cheaper than buying drinks every dash.','Turnos largos, carro caliente. Más barato que comprar bebidas cada turno.','insulated water bottle 32 oz']]}
+];
+Object.assign(T.en,{ shop:'Shop', sh_title:'Driver gear', sh_sub:'Gear that saves you money, time or ratings.', sh_disc:'As an Amazon Associate I earn from qualifying purchases. It costs you nothing extra and keeps OnTheGoGo free.', sh_note:'Popular picks for drivers, not paid reviews. Check ratings and price before you buy.', sh_go:'See it on Amazon', sh_tap:'Tap an item to see why it helps.' });
+Object.assign(T.es,{ shop:'Tienda', sh_title:'Equipo para choferes', sh_sub:'Cosas que te ahorran dinero, tiempo o calificaciones.', sh_disc:'Como Afiliado de Amazon, gano con las compras que califican. No te cuesta nada extra y mantiene OnTheGoGo gratis.', sh_note:'Selecciones populares para choferes, no reseñas pagadas. Revisa las calificaciones y el precio antes de comprar.', sh_go:'Verlo en Amazon', sh_tap:'Toca un producto para ver por qué ayuda.' });
+let shopCat = 0;
+const shopUrl = q => 'https://www.amazon.com/s?k=' + encodeURIComponent(q) + (SHOP.tag ? '&tag=' + encodeURIComponent(SHOP.tag) : '');
+function shopOpen(c, i){ const it = SHOP_CATS[c].items[i]; try{ window.open(shopUrl(it[5]), '_blank', 'noopener'); }catch(e){ location.href = shopUrl(it[5]); } }
+function shopItem(c, i){ const it = SHOP_CATS[c].items[i], es = S.lang === 'es';
+  sheet(`${it[0]} ${es ? it[2] : it[1]}`, `<p>${es ? it[4] : it[3]}</p>${SHOP.tag ? `<p class="hint">${t('sh_disc')}</p>` : ''}`, [[t('sh_go'), `shopOpen(${c},${i})`]]); }
+function viewShop(){ const es = S.lang === 'es', cat = SHOP_CATS[shopCat] || SHOP_CATS[0];
+  return `<div class="top"><h1>${t('sh_title')}</h1></div>
+  <div class="hint" style="margin:-6px 2px 12px">${t('sh_sub')}</div>
+  <div class="chips shopcats">${SHOP_CATS.map((c, i) => `<span class="chip ${i === shopCat ? 'on' : ''}" onclick="shopCat=${i};render()">${c.ic} ${es ? c.es : c.en}</span>`).join('')}</div>
+  <div class="card">${cat.items.map((it, i) => `<div class="shopit tap" onclick="shopItem(${SHOP_CATS.indexOf(cat)},${i})"><span class="sic">${it[0]}</span><span class="stx"><b>${es ? it[2] : it[1]}</b><span>${es ? it[4] : it[3]}</span></span><span class="sgo">›</span></div>`).join('')}
+    <div class="hint">${t('sh_tap')}</div></div>
+  <div class="hint" style="margin:0 2px">${SHOP.tag ? t('sh_disc') + ' ' : ''}${t('sh_note')}</div>
+  <div class="credit">${t('credit')}</div>`; }
+/* quarterly estimated tax dates (IRS): 2026 Q4 due Jan 15 2027; 2027 due Apr 15, Jun 15, Sep 15, Jan 18 2028 */
+const TAX_DUE = ['2027-01-15','2027-04-15','2027-06-15','2027-09-15','2028-01-18'];
+Object.assign(T.en,{ q_next:'Next IRS estimated payment: {0} · in {1} days', q_set:'Taxes set aside so far: {0}', q_off:'Tax set-aside is off. Turn it on in Setup.', q_t:'Quarterly taxes', q_b:'Nobody takes taxes out of gig pay. If you expect to owe $1,000 or more for the year, the IRS expects estimated payments on these dates: {0}. Missing them can mean a penalty. Not tax advice; a tax preparer can tell you what you owe.', q_on:'Set up tax set-aside', q_past:'Update the app for next year\'s tax dates.' });
+Object.assign(T.es,{ q_next:'Próximo pago estimado al IRS: {0} · en {1} días', q_set:'Impuestos apartados hasta ahora: {0}', q_off:'Apartar impuestos está apagado. Enciéndelo en Ajustes.', q_t:'Impuestos trimestrales', q_b:'Nadie te descuenta impuestos del dinero de las apps. Si esperas deber $1,000 o más en el año, el IRS espera pagos estimados en estas fechas: {0}. No pagarlos puede traer multa. No es consejo de impuestos; un preparador de impuestos te puede decir cuánto debes.', q_on:'Configurar apartar impuestos', q_past:'Actualiza la app para las fechas del próximo año.' });
+function nextTaxDue(){ const k = todayKey(); return TAX_DUE.find(d => d >= k) || null; }
+function taxQuarterHtml(){ const d = nextTaxDue(); if(!d) return `<div class="hint">${t('q_past')}</div>`;
+  const days = daysBetween(todayKey(), d), calc = computeAll();
+  return `<div class="qtax tap" onclick="tapQuarter()"><b>📅 ${t('q_next', nice(d), days)} <span class="ii">ⓘ</span></b><span>${S.taxPct > 0 ? t('q_set', $(onHand(calc, 'tax'))) : t('q_off')}</span></div>`; }
+function tapQuarter(){ const k = todayKey(); sheet(t('q_t'), t('q_b', TAX_DUE.filter(d => d >= k).slice(0, 4).map(nice).join(', ')), S.taxPct > 0 ? [] : [[t('q_on'), "tab='setup';render();scrollTo(0,0)"]]); }
+
+const NAVI={today:'🏠',drive:'🚗',shop:'🛍️',plan:'✅',week:'📊',history:'🧾',setup:'⚙️'};
 function pileIcon(n){ n=String(n).toLowerCase(); const m=[[/rent|mortgage|renta|hipoteca|house|casa/,'🏠'],[/gas|fuel|gasolina|car|carro|auto|transport/,'🚗'],[/food|comida|grocer/,'🍔'],[/phone|tel/,'📱'],[/bill|cuenta|insur|seguro/,'🧾'],[/kid|ni[ñn]o|child/,'🧒'],[/spend|gastar|fun|mine|yours/,'🎮'],[/sav|ahorr|emergency|fund/,'🐷'],[/tax|impuesto/,'🧮'],[/pet|dog|cat|perro|gato/,'🐶']]; for(const [r,i] of m) if(r.test(n)) return i; return '🪙'; }
 function dayHits(){ const d={}; S.income.forEach(e=>d[e.date]=(d[e.date]||0)+e.amount); return Object.keys(d).filter(k=>{ const g=S.dayTargets[parseKey(k).getDay()]; return g>0&&d[k]>=g; }).length; }
-function xpTotal(){ const days=new Set([...S.income.map(e=>e.date),...S.out.map(e=>e.date),...S.off]).size; const chk=Object.values(S.checks).reduce((a,x)=>a+x.length,0); return S.income.length*10+S.out.length*5+days*10+chk*3+S.goalLog.length*5+dayHits()*25; }
+function xpTotal(){ const days=new Set([...S.income.map(e=>e.date),...S.out.map(e=>e.date),...S.off,...(S.shifts||[]).filter(x=>x.e!=null).map(x=>x.date)]).size; const chk=Object.values(S.checks).reduce((a,x)=>a+x.length,0); return (S.shifts||[]).filter(x=>x.e!=null).length*10+S.income.length*10+S.out.length*5+days*10+chk*3+S.goalLog.length*5+dayHits()*25; }
 function levelOf(xp){ let lv=1,need=60,left=xp; while(left>=need){ left-=need; lv++; need=Math.round(need*1.3); } return {lv,left,need}; }
 function hud(k,st){ if((S.best||0)<st){ S.best=st; save(); } const x=levelOf(xpTotal());
   return `<div class="hud"><div class="pill lvl tap" onclick="tapLevel()">⭐ ${t('lvl')} ${x.lv}<div class="xpbar"><div style="width:${Math.round(x.left/x.need*100)}%"></div></div></div><div class="pill fire tap" onclick="tapStreak()">🔥 ${st}</div></div><div class="datel">${nice(k)}</div>`; }
@@ -766,7 +834,7 @@ function updSum(){ const el=document.getElementById('sumHint'); if(!el) return; 
 function shareApp(){ const url=location.origin+location.pathname; const data={title:'OnTheGoGo',text:t('shareTxt'),url};
   if(navigator.share){ navigator.share(data).catch(()=>{}); return; }
   try{ navigator.clipboard.writeText(t('shareTxt')+' '+url).then(()=>toast(t('linkcopied')),()=>prompt('',url)); }catch(e){ prompt('',url); } }
-document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const id=e.target&&e.target.id; if(id==='inAmt') addIncome(); else if(id==='outAmt'||id==='outNote') addOut(); });
+document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const id=e.target&&e.target.id; if(id==='inAmt') addIncome(); else if(id==='outAmt'||id==='outNote') addOut(); else if(id==='odoIn'){ activeShift()?endShift():startShift(); } else if(id==='payIn') endShift(); else if(id==='esStart'||id==='esEnd'||id==='esHrs'||id==='esPay') saveShift(); });
 function removeEntry(kind,id){ const i=S[kind].findIndex(e=>e.id===id); if(i<0) return; const e=S[kind][i]; if(kind==='out'&&e.debt) S.debt.owed=r2(S.debt.owed+e.amount); S[kind].splice(i,1); save(); render(); }
 function undoEntry(kind,id){ removeEntry(kind,id); toast(t('undone')); }
 function delEntry(kind,id){ if(!confirm(t('del'))) return; removeEntry(kind,id); }
@@ -992,12 +1060,12 @@ function restore(m){ for(const id in m){ const e=document.getElementById(id); if
 function render(){
   const keep=grab(), y=window.scrollY;
   const calc=computeAll();
-  const views={today:viewToday,drive:viewDrive,plan:viewPlan,week:c=>wkMode==='month'?viewMonth(c):viewWeek(c),history:viewLog,setup:viewSetup};
+  const views={today:viewToday,drive:viewDrive,shop:viewShop,plan:viewPlan,week:c=>wkMode==='month'?viewMonth(c):viewWeek(c),history:viewLog,setup:viewSetup};
   document.documentElement.lang = S.lang; document.body.classList.toggle('dark', S.fx==='dark');
   document.getElementById('app').innerHTML=views[tab](calc)+`${location.search.includes('build')?`<div class="build">${BUILD_ID}</div>`:''}`;
   const nav=document.getElementById('nav'); nav.style.display=S.setupDone?'flex':'none';
-  restore(keep); if(y) window.scrollTo(0,y);
-  nav.innerHTML=[['today','today'],['drive','drive'],['plan','plan'],['week','totals'],['history','log'],['setup','setup']]
+  restore(keep); if(y) window.scrollTo(0,y); if(tab==='drive') ocCalc();
+  nav.innerHTML=[['today','today'],['drive','drive'],['shop','shop'],['plan','plan'],['week','totals'],['history','log'],['setup','setup']]
     .map(([id,l])=>`<button class="${tab===id?'on':''}" onclick="if(tab!=='${id}'){tab='${id}';editPlan=false;editing=null;render();scrollTo(0,0)}"><i>${NAVI[id]}</i><span>${t(l)}</span></button>`).join('');
 }
 planDow = parseKey(todayKey()).getDay();

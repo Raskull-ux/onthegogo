@@ -49,4 +49,6 @@ A free, no-account money app. Every dollar earned is split into "piles" (rent, g
 ## OnTheGoGo specifics
 - This app is for **gig drivers**. GoGo (Raskull-ux/gogo) is the general version for everyone. They are separate apps on purpose; do not merge them.
 - Same origin as GoGo (raskull-ux.github.io), so storage key and cache names MUST stay different (`otgg1`, `otgg-v*`). The service worker only deletes its own `otgg-` caches.
+- Money settings at the top of the driver module: `FUND = {link, raised, goal}` (GPS Fund card, hidden while link is empty) and `SHOP = {tag}` (Amazon Associates ID; empty = plain links, no disclosure). Shop items live in `SHOP_CATS` (EN/ES). Use Amazon search links only, never made-up product URLs.
+- Tax dates live in `TAX_DUE`; add the next year's dates before Jan 2028.
 - Next: Miles tab (odometer log, deduction estimate, CSV export, Stride CSV import), GPS Fund meter. Owner approves the plan before it's built.
