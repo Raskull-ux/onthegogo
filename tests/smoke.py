@@ -116,6 +116,25 @@ async def main():
         await pg.evaluate("setLang('es');render()"); r['drive_es']= 'Manejo' in await pg.inner_text('nav')
         await pg.evaluate("setLang('en');tab='today';S.shifts.push({id:'a1',date:todayKey(),s:5,e:null,t0:Date.now(),t1:null,hrs:null,apps:[]});save();render()")
         r['today_shift_banner']= 'On shift' in await pg.inner_text('#app')
+        # ---- tap anything (Today / Totals / Month / Log) ----
+        await pg.evaluate("closeSheet();S.shifts=S.shifts.filter(x=>x.e!=null);save();tab='today';render();scrollTo(0,0)")
+        taps={'level':'.pill.lvl','streak':'.pill.fire','day':'.card.tap:has(h2)','quest':'.quest.tap >> nth=0','pile':'.pile.tap >> nth=0','badge':'.bdg.tap >> nth=0','buddy_tip':None}
+        ok=True
+        for name,sel in taps.items():
+            if not sel: continue
+            await pg.click(sel); n=await pg.locator('#sheet').count(); ok = ok and n==1
+            if n: await pg.click('#sheet .btn:has-text("Got it")')
+        r['today_taps_open_sheets']=ok
+        await pg.click('.tazcard'); r['buddy_tap_tip']= 'number' in (await pg.inner_text('.tazcard .bubble')).lower()
+        await pg.click('.pile.tap >> nth=0'); await pg.click('#sheet .btn:has-text("Spend from this pile")')
+        r['spend_from_pile_selects']= await pg.evaluate("curPile()===S.piles[0].id")
+        await pg.click('nav >> text=Totals'); await pg.click('.day.tap >> nth=0'); r['week_day_sheet']= await pg.locator('#sheet').count()==1; r['no_raw_keys']= 'outL' not in await pg.inner_text('#sheet'); await pg.click('#sheet .btn:has-text("Got it")')
+        await pg.click('.row.tap'); r['week_total_sheet']= 'goal' in (await pg.inner_text('#sheet')).lower(); await pg.click('#sheet .btn:has-text("Got it")')
+        await pg.click('.pile.tap >> nth=0'); r['week_pile_sheet']= 'This week' in await pg.inner_text('#sheet'); await pg.click('#sheet .btn:has-text("Got it")')
+        await pg.click('.langsw >> text=Month'); await pg.click('.card.tap'); r['month_sheet']= await pg.locator('#sheet').count()==1; await pg.click('#sheet .btn:has-text("Got it")')
+        await pg.click('.entry.tap >> nth=0'); r['month_source_sheet']= '+$' in await pg.inner_text('#sheet'); await pg.click('#sheet .btn:has-text("Got it")')
+        await pg.evaluate("wkMode='week'")
+        await pg.click('nav >> text=Log'); await pg.click('.row.tap >> nth=0'); r['log_day_sheet']= await pg.locator('#sheet').count()==1; await pg.click('#sheet .btn:has-text("Got it")')
         # driver welcome wizard
         await pg.evaluate("localStorage.clear();S=structuredClone(DEFAULTS);wz=null;tab='setup';render()")
         await pg.click('.wzchip:has-text("Spark")'); await pg.click('.wzchip:has-text("Veho")')

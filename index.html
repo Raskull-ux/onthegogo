@@ -159,7 +159,7 @@ body.dark .b-blue{background:#123444;border-color:#1f5a75;color:#8fd6f8}
 nav button span{white-space:nowrap}
 .sheet{position:fixed;inset:0;z-index:80;background:rgba(10,20,30,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
 .sheet.on{opacity:1}
-.sin{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);border-top:2px solid var(--line);transform:translateY(30px);transition:transform .2s}
+.sin{background:var(--card);width:100%;max-width:520px;max-height:82vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);border-top:2px solid var(--line);transform:translateY(30px);transition:transform .2s}
 .sheet.on .sin{transform:none}
 .sbody{font-size:15px;line-height:1.5;color:var(--text);font-weight:700}
 .tap{cursor:pointer}.tap:active{opacity:.6}
@@ -411,7 +411,7 @@ function nextDue(day,from){ const d=parseKey(from); let y=d.getFullYear(), m=d.g
 function dueCard(calc,k){
   const rows=S.piles.filter(p=>p.due>0&&p.monthly>0&&p.id!==lastPile().id).map(p=>{ const n=nextDue(p.due,k), days=Math.round((n-parseKey(k))/86400000), have=Math.max(0,onHand(calc,p.id)); return {p,n,days,have,pct:Math.min(100,have/p.monthly*100)}; }).sort((x,y)=>x.days-y.days);
   if(!rows.length) return '';
-  return `<div class="card"><h2>${t('comingUp')}</h2>${rows.map(r=>`<div style="margin-bottom:12px"><div class="row"><b>${esc(r.p.name)}</b><span class="${r.have>=r.p.monthly?'green':'muted'}">${r.days===0?t('dueToday'):t('dueIn',nice(keyOf(r.n)),r.days)}</span></div><div class="bar ${r.pct>=100?'over':''}"><div style="width:${r.pct}%"></div></div><div class="hint">${t('haveOf',$(r.have),$(r.p.monthly))}</div></div>`).join('')}</div>`;
+  return `<div class="card"><h2>${t('comingUp')}</h2>${rows.map(r=>`<div class="tap" style="margin-bottom:12px" onclick="tapPile('${r.p.id}')"><div class="row"><b>${esc(r.p.name)}</b><span class="${r.have>=r.p.monthly?'green':'muted'}">${r.days===0?t('dueToday'):t('dueIn',nice(keyOf(r.n)),r.days)}</span></div><div class="bar ${r.pct>=100?'over':''}"><div style="width:${r.pct}%"></div></div><div class="hint">${t('haveOf',$(r.have),$(r.p.monthly))}</div></div>`).join('')}</div>`;
 }
 function wkSwitch(){ return `<div class="langsw"><button class="${wkMode==='week'?'on':''}" onclick="wkMode='week';render()">${t('weekB')}</button><button class="${wkMode==='month'?'on':''}" onclick="wkMode='month';render()">${t('monthB')}</button></div>`; }
 function viewMonth(calc){
@@ -422,10 +422,10 @@ function viewMonth(calc){
   const dk=Object.keys(byDay), best=dk.slice().sort((x,y)=>byDay[y]-byDay[x])[0];
   let tax=0; for(let k=a;k<=b;k=addDays(k,1)){ const d=calc.byDay[k]; if(d) tax+=d.tax||0; }
   const label=d0.toLocaleDateString(S.lang==='es'?'es-US':'en-US',{month:'long',year:'numeric'});
-  const sk=Object.keys(bySrc).sort((x,y)=>bySrc[y]-bySrc[x]);
+  const sk=Object.keys(bySrc).sort((x,y)=>bySrc[y]-bySrc[x]); _srcs=sk; _monRange=[a,b];
   return `${wkSwitch()}<div class="top"><button class="btn small ghost" onclick="monOff--;render()">&lsaquo;</button><h1 style="font-size:20px">${esc(label)}</h1><button class="btn small ghost" ${monOff>=0?'disabled style="opacity:.3"':''} onclick="monOff++;render()">&rsaquo;</button></div>
-  <div class="card"><h2>${t('mEarned')}</h2><div class="big">${$(tot)}</div><div class="hint">${t('mDays',dk.length)}${dk.length?' · '+t('mAvg',$(tot/dk.length)):''}</div>${best?`<div class="hint">${t('mBest',nice(best),$(byDay[best]))}</div>`:''}</div>
-  ${sk.length?`<div class="card"><h2>${t('mBySource')}</h2>${sk.map(x=>`<div class="entry"><span>${esc(x)}</span><b>${$(bySrc[x])}</b></div>`).join('')}</div>`:''}
+  <div class="card tap" onclick="tapMonth()"><h2>${t('mEarned')} <span class="ii">ⓘ</span></h2><div class="big">${$(tot)}</div><div class="hint">${t('mDays',dk.length)}${dk.length?' · '+t('mAvg',$(tot/dk.length)):''}</div>${best?`<div class="hint">${t('mBest',nice(best),$(byDay[best]))}</div>`:''}</div>
+  ${sk.length?`<div class="card"><h2>${t('mBySource')}</h2>${sk.map((x,i)=>`<div class="entry tap" onclick="tapSrc(${i})"><span>${esc(x)}</span><b>${$(bySrc[x])}</b></div>`).join('')}</div>`:''}
   <div class="card"><div class="entry"><span>${t('mSpent')}</span><b>${$(spent)}</b></div>${S.taxPct>0?`<div class="entry"><span>${t('mTaxes')}</span><b>${$(tax)}</b></div>`:''}</div>`;
 }
 function shareFile(name,blob,type){
@@ -677,21 +677,88 @@ function viewDrive(){
     <div class="hint">${t('d_histHint')}</div></div>` : '';
   return `<div class="top"><h1>${t('drive')}</h1></div>${shiftCard}${checker}${week}${car}${tax}${fund}${hist}<div class="credit">${t('credit')}</div>`;
 }
+/* ---------- tap anything: info sheets for Today, Totals and Log ---------- */
+Object.assign(T.en,{
+  t_lvlB:'You have {0} XP. {1} more to reach level {2}.', t_xpHow:'How you earn XP: log money in +10 · money out +5 · each day you log +10 · each plan item checked +3 · money into a goal +5 · hitting your daily goal +25.',
+  t_streak:'Streak', t_streakB:'{0} days in a row logged. Your best: {1}. A day counts when you log money in, money out, or tap "Nothing to log today."', t_keepIt:'Nothing to log today (keep streak)',
+  t_dayT:'Today so far', t_dayB:'Earned {0}. Goal for {1}: {2}.', t_dayNone:'Nothing logged yet today.', t_chgGoal:'Change the goal for {0}', t_goalQ:'Daily goal for {0}? (0 = day off)', t_openLog:'Open the Log',
+  t_q:'Daily quest', t_q1B:'Log any money in or out today, or tap "Nothing to log today." Worth +10 XP.', t_q2B:'Hit your daily goal ({0}). Worth +25 XP.', t_q2bB:'Check off at least 1 item on today\'s plan. Worth +25 XP.', t_q3B:'Check off 3 items on today\'s plan. Worth +15 XP.', t_goPlan:'Open my plan', t_goMoney:'Log money now',
+  t_bdgLocked:'Locked. Here is how to get it:', t_bdgGot:'Unlocked. Nice.', t_bh1:'Log 3 days in a row.', t_bh2:'Log 7 days in a row.', t_bh3:'Make $100 or more in one day.', t_bh4:'Hit your daily goal once.', t_bh5:'Earn $1,000 total.', t_bh6:'Check off 10 plan items.', t_bh7:'Put money into a savings goal.',
+  t_pileB:'Needs {0} a month, so about {1} a day from your earnings.', t_pileHave:'Saved so far: {0}', t_pileSpentT:'Spent today: {0}', t_pileSpentM:'Spent this month: {0}', t_pileWeek:'This week your earnings set aside {0} and you spent {1}, so {2} is left.',
+  t_spendLast:'This is your spending money. It gets whatever is left after the other piles fill. Saved so far: {0}.', t_taxB:'{0}% of every dollar is set aside for taxes before the piles. Saved so far: {1}. A rough cushion, not tax advice.',
+  t_spendFrom:'Spend from this pile', t_inSetup:'Change it in Setup', t_dueB:'Due on day {0} of the month. You have {1} of {2}.',
+  t_debtB:'You still owe {0}. When you log a payment, check "debt payment" and this number goes down.', t_tips:['Tap any number to see where it comes from.','End every shift with what you made. Real profit needs it.','Check an offer in Worth it? before you accept.','Save a backup in Setup every couple of weeks.','Gas money comes out first. The pile does it for you.'],
+  t_wdT:'{0}', t_in:'Money in', t_outL:'Money out', t_noneDay:'Nothing logged this day.', t_wkT:'This week', t_wkB:'Earned {0} of your {1} goal. The goal is your daily goals added up.', t_chgGoals:'Change daily goals',
+  t_tagT:'{0} this week', t_monT:'This month', t_monB:'Earned {0} over {1} days. Spent {2}. Taxes set aside {3}.', t_srcT:'{0} this month'
+});
+Object.assign(T.es,{
+  t_lvlB:'Tienes {0} XP. Te faltan {1} para el nivel {2}.', t_xpHow:'Cómo ganas XP: dinero que entra +10 · dinero que sale +5 · cada día que registras +10 · cada cosa del plan marcada +3 · dinero a una meta +5 · lograr tu meta del día +25.',
+  t_streak:'Racha', t_streakB:'{0} días seguidos registrando. Tu mejor: {1}. Un día cuenta cuando registras dinero que entra, que sale, o tocas "Nada que registrar hoy."', t_keepIt:'Nada que registrar hoy (mantener racha)',
+  t_dayT:'Hoy hasta ahora', t_dayB:'Ganado {0}. Meta del {1}: {2}.', t_dayNone:'Todavía no hay nada hoy.', t_chgGoal:'Cambiar la meta del {0}', t_goalQ:'¿Meta diaria para el {0}? (0 = día libre)', t_openLog:'Abrir el Registro',
+  t_q:'Misión del día', t_q1B:'Registra dinero que entra o sale hoy, o toca "Nada que registrar hoy." Vale +10 XP.', t_q2B:'Logra tu meta del día ({0}). Vale +25 XP.', t_q2bB:'Marca por lo menos 1 cosa del plan de hoy. Vale +25 XP.', t_q3B:'Marca 3 cosas del plan de hoy. Vale +15 XP.', t_goPlan:'Abrir mi plan', t_goMoney:'Registrar dinero ahora',
+  t_bdgLocked:'Bloqueada. Así se consigue:', t_bdgGot:'Desbloqueada. Bien.', t_bh1:'Registra 3 días seguidos.', t_bh2:'Registra 7 días seguidos.', t_bh3:'Gana $100 o más en un día.', t_bh4:'Logra tu meta del día una vez.', t_bh5:'Gana $1,000 en total.', t_bh6:'Marca 10 cosas del plan.', t_bh7:'Pon dinero en una meta de ahorro.',
+  t_pileB:'Necesita {0} al mes, unos {1} al día de lo que ganas.', t_pileHave:'Guardado hasta ahora: {0}', t_pileSpentT:'Gastado hoy: {0}', t_pileSpentM:'Gastado este mes: {0}', t_pileWeek:'Esta semana tus ganancias apartaron {0} y gastaste {1}, así que quedan {2}.',
+  t_spendLast:'Este es tu dinero para gastar. Recibe lo que sobra después de llenar los otros montones. Guardado hasta ahora: {0}.', t_taxB:'Se aparta {0}% de cada dólar para impuestos antes de los montones. Guardado hasta ahora: {1}. Un colchón aproximado, no es consejo de impuestos.',
+  t_spendFrom:'Gastar de este montón', t_inSetup:'Cambiarlo en Ajustes', t_dueB:'Vence el día {0} del mes. Tienes {1} de {2}.',
+  t_debtB:'Todavía debes {0}. Cuando registres un pago, marca "pago de deuda" y este número baja.', t_tips:['Toca cualquier número para ver de dónde sale.','Termina cada turno con lo que ganaste. La ganancia real lo necesita.','Revisa una oferta en ¿Vale la pena? antes de aceptarla.','Guarda una copia en Ajustes cada par de semanas.','El dinero de la gasolina sale primero. El montón lo hace por ti.'],
+  t_wdT:'{0}', t_in:'Dinero que entra', t_outL:'Dinero que sale', t_noneDay:'No hay nada registrado este día.', t_wkT:'Esta semana', t_wkB:'Ganaste {0} de tu meta de {1}. La meta es la suma de tus metas diarias.', t_chgGoals:'Cambiar metas diarias',
+  t_tagT:'{0} esta semana', t_monT:'Este mes', t_monB:'Ganaste {0} en {1} días. Gastaste {2}. Impuestos apartados {3}.', t_srcT:'{0} este mes'
+});
+let tipI = 0, _tags = [], _srcs = [], _monRange = ['', ''];
+const entryList = (inc, outs) => (inc.length ? `<div class="label" style="margin-top:0">${t('t_in')}</div>` + inc.map(e => `<div class="entry"><span>${esc(e.source)}</span><b class="green">+${$(e.amount)}</b></div>`).join('') : '')
+  + (outs.length ? `<div class="label">${t('t_outL')}</div>` + outs.map(e => `<div class="entry"><span>${esc(e.tag || pileName(e.pile))}${e.note ? ' · ' + esc(e.note) : ''}</span><b>-${$(e.amount)}</b></div>`).join('') : '');
+function tapLevel(){ const x = levelOf(xpTotal()); sheet(`⭐ ${t('lvl')} ${x.lv}`, `<p>${t('t_lvlB', xpTotal(), x.need - x.left, x.lv + 1)}</p><p class="hint">${t('t_xpHow')}</p>`); }
+function tapStreak(){ const st = streak(); sheet(`🔥 ${t('t_streak')}`, t('t_streakB', st, Math.max(S.best || 0, st)), loggedDay(todayKey()) ? [] : [[t('t_keepIt'), 'dayOff()']]); }
+function tapDay(){ const k = todayKey(), dow = parseKey(k).getDay(), inc = S.income.filter(e => e.date === k), outs = S.out.filter(e => e.date === k), earned = inc.reduce((a, e) => a + e.amount, 0);
+  sheet(t('t_dayT'), `<p>${t('t_dayB', $(earned), DAYS()[dow], $(S.dayTargets[dow] || 0))}</p><div style="margin-top:10px">${inc.length || outs.length ? entryList(inc, outs) : `<div class="hint">${t('t_dayNone')}</div>`}</div>`,
+    [[t('t_chgGoal', DAYS()[dow]), `chgGoal(${dow})`], [t('t_openLog'), "tab='history';render();scrollTo(0,0)"]]); }
+function chgGoal(dow){ const v = prompt(t('t_goalQ', DAYS()[dow]), S.dayTargets[dow] || 0); if(v === null) return; const n = parseFloat(v); if(!(n >= 0)) return; S.dayTargets[dow] = r2(n); save(); toast(t('saved')); render(); }
+function tapQuest(i){ const k = todayKey(), tg = S.dayTargets[parseKey(k).getDay()];
+  const body = i === 0 ? t('t_q1B') : i === 1 ? (tg > 0 ? t('t_q2B', $(tg)) : t('t_q2bB')) : t('t_q3B');
+  const act = i === 0 || (i === 1 && tg > 0) ? [[t('t_goMoney'), "const e=document.getElementById('inAmt');if(e){e.scrollIntoView({block:'center'});e.focus()}"]] : [[t('t_goPlan'), "tab='plan';render();scrollTo(0,0)"]];
+  sheet(`⚡ ${t('t_q')}`, body, act); }
+function tapBadge(i){ const B = badgeList(), b = B[i]; sheet(`${b[0]} ${t(b[1])}`, `<p><b>${b[2] ? t('t_bdgGot') : t('t_bdgLocked')}</b></p><p>${t('t_bh' + (i + 1))}</p>`); }
+function badgeList(){ const d = {}; S.income.forEach(e => d[e.date] = (d[e.date] || 0) + e.amount); const tot = S.income.reduce((a, e) => a + e.amount, 0), chk = Object.values(S.checks).reduce((a, x) => a + x.length, 0);
+  return [['🔥','bdg1',(S.best||0)>=3],['⚡','bdg2',(S.best||0)>=7],['💵','bdg3',Object.values(d).some(v=>v>=100)],['🎯','bdg4',dayHits()>0],['🏆','bdg5',tot>=1000],['📋','bdg6',chk>=10],['🐷','bdg7',S.goals.some(g=>g.saved>0)]]; }
+function tapPile(id, mode){ const calc = computeAll(), k = todayKey(), have = onHand(calc, id), mStart = k.slice(0, 8) + '01';
+  const btns = [[t('t_inSetup'), "tab='setup';render();scrollTo(0,0)"]];
+  if(mode !== 'week') btns.unshift([t('t_spendFrom'), `tab='today';outPileId='${id}';render();const e=document.getElementById('outAmt');if(e){e.scrollIntoView({block:'center'});e.focus()}`]);
+  if(id === 'tax') return sheet(`🧮 ${t('taxes')}`, `<p>${t('t_taxB', S.taxPct, $(have))}</p>${mode === 'week' ? weekLine(id, calc) : ''}`, btns);
+  const p = S.piles.find(x => x.id === id); if(!p) return;
+  const lines = id === lastPile().id ? `<p>${t('t_spendLast', $(have))}</p>` : `<p>${t('t_pileB', $(p.monthly), $(dailyOf(p)))}</p><p>${t('t_pileHave', $(have))}</p>${p.due ? `<p>${t('t_dueB', p.due, $(Math.max(0, have)), $(p.monthly))}</p>` : ''}`;
+  sheet(`${pileIcon(p.name)} ${esc(p.name)}`, `${lines}<p class="hint">${t('t_pileSpentT', $(spentFrom(id, k, k)))} · ${t('t_pileSpentM', $(spentFrom(id, mStart, k)))}</p>${mode === 'week' ? weekLine(id, calc) : ''}`, btns); }
+function weekLine(id, calc){ const ws = weekStart(todayKey()), we = addDays(ws, 6); let set = 0; for(let i = 0; i < 7; i++){ const d = calc.byDay[addDays(ws, i)]; if(d) set += id === 'tax' ? (d.tax || 0) : (d.alloc[id] || 0); } const sp = spentFrom(id, ws, we); return `<p>${t('t_pileWeek', $(set), $(sp), $(set - sp))}</p>`; }
+function tapDebt(){ sheet(esc(t('owe', S.debt.name)), t('t_debtB', $(S.debt.owed)), [[t('t_inSetup'), "tab='setup';render();scrollTo(0,0)"]]); }
+function tapBuddy(){ const L = t('t_tips'); const msg = L[tipI++ % L.length]; const b = document.querySelector('.tazcard .bubble'); if(b) b.textContent = msg; }
+function tapWeekDay(d){ const inc = S.income.filter(e => e.date === d), outs = S.out.filter(e => e.date === d), sh = (S.shifts || []).filter(x => x.e != null && x.date === d);
+  const mi = sh.reduce((a, x) => a + shMiles(x), 0);
+  sheet(nice(d), `${mi ? `<p class="hint" style="margin-top:0">🚗 ${fmtMi(mi)} mi</p>` : ''}${inc.length || outs.length ? entryList(inc, outs) : `<div class="hint">${t('t_noneDay')}</div>`}`, [[t('t_openLog'), "tab='history';render();scrollTo(0,0)"]]); }
+function tapWeekTotal(){ const ws = weekStart(todayKey()); let e = 0; for(let i = 0; i < 7; i++) e += S.income.filter(x => x.date === addDays(ws, i)).reduce((a, x) => a + x.amount, 0);
+  sheet(t('t_wkT'), t('t_wkB', $(e), $(S.dayTargets.reduce((a, b) => a + (+b || 0), 0))), [[t('t_chgGoals'), "tab='setup';render();setTimeout(()=>{const d=document.querySelectorAll('details.adv')[0];if(d){d.open=true;d.scrollIntoView({block:'start'})}},50)"]]); }
+function tapTag(i){ const tg = _tags[i], ws = weekStart(todayKey()), we = addDays(ws, 6); const outs = S.out.filter(e => e.date >= ws && e.date <= we && (e.tag || pileName(e.pile)) === tg);
+  sheet(t('t_tagT', esc(tg)), outs.map(e => `<div class="entry"><span>${nice(e.date)}${e.note ? ' · ' + esc(e.note) : ''}</span><b>-${$(e.amount)}</b></div>`).join('')); }
+function tapMonth(){ const [a, b] = _monRange, calc = computeAll(); const inc = S.income.filter(e => e.date >= a && e.date <= b), outs = S.out.filter(e => e.date >= a && e.date <= b);
+  let tax = 0; for(let k = a; k <= b; k = addDays(k, 1)){ const d = calc.byDay[k]; if(d) tax += d.tax || 0; }
+  sheet(t('t_monT'), t('t_monB', $(inc.reduce((x, e) => x + e.amount, 0)), new Set(inc.map(e => e.date)).size, $(outs.reduce((x, e) => x + e.amount, 0)), $(tax)), [[t('t_openLog'), "tab='history';render();scrollTo(0,0)"]]); }
+function tapSrc(i){ const s = _srcs[i], [a, b] = _monRange; const inc = S.income.filter(e => e.date >= a && e.date <= b && e.source === s).sort((x, y) => x.date < y.date ? 1 : -1);
+  sheet(t('t_srcT', esc(s)), inc.map(e => `<div class="entry"><span>${nice(e.date)}</span><b class="green">+${$(e.amount)}</b></div>`).join('')); }
+function tapLogDay(k){ tapWeekDay(k); }
+
 const NAVI={today:'🏠',drive:'🚗',plan:'✅',week:'📊',history:'🧾',setup:'⚙️'};
 function pileIcon(n){ n=String(n).toLowerCase(); const m=[[/rent|mortgage|renta|hipoteca|house|casa/,'🏠'],[/gas|fuel|gasolina|car|carro|auto|transport/,'🚗'],[/food|comida|grocer/,'🍔'],[/phone|tel/,'📱'],[/bill|cuenta|insur|seguro/,'🧾'],[/kid|ni[ñn]o|child/,'🧒'],[/spend|gastar|fun|mine|yours/,'🎮'],[/sav|ahorr|emergency|fund/,'🐷'],[/tax|impuesto/,'🧮'],[/pet|dog|cat|perro|gato/,'🐶']]; for(const [r,i] of m) if(r.test(n)) return i; return '🪙'; }
 function dayHits(){ const d={}; S.income.forEach(e=>d[e.date]=(d[e.date]||0)+e.amount); return Object.keys(d).filter(k=>{ const g=S.dayTargets[parseKey(k).getDay()]; return g>0&&d[k]>=g; }).length; }
 function xpTotal(){ const days=new Set([...S.income.map(e=>e.date),...S.out.map(e=>e.date),...S.off]).size; const chk=Object.values(S.checks).reduce((a,x)=>a+x.length,0); return S.income.length*10+S.out.length*5+days*10+chk*3+S.goalLog.length*5+dayHits()*25; }
 function levelOf(xp){ let lv=1,need=60,left=xp; while(left>=need){ left-=need; lv++; need=Math.round(need*1.3); } return {lv,left,need}; }
 function hud(k,st){ if((S.best||0)<st){ S.best=st; save(); } const x=levelOf(xpTotal());
-  return `<div class="hud"><div class="pill lvl">⭐ ${t('lvl')} ${x.lv}<div class="xpbar"><div style="width:${Math.round(x.left/x.need*100)}%"></div></div></div><div class="pill fire">🔥 ${st}</div></div><div class="datel">${nice(k)}</div>`; }
+  return `<div class="hud"><div class="pill lvl tap" onclick="tapLevel()">⭐ ${t('lvl')} ${x.lv}<div class="xpbar"><div style="width:${Math.round(x.left/x.need*100)}%"></div></div></div><div class="pill fire tap" onclick="tapStreak()">🔥 ${st}</div></div><div class="datel">${nice(k)}</div>`; }
 function questCard(k,day,target){ const c=(S.checks[k]||[]).length; const q=[
     [t('q1'), day.earned>0||S.off.includes(k)||S.out.some(e=>e.date===k), 10],
     [target>0?t('q2'):t('q2b'), target>0?day.earned>=target:c>=1, 25],
     [t('q3'), c>=3, 15]]; const n=q.filter(x=>x[1]).length;
-  return `<div class="card"><div class="row"><h2 style="margin:0">${t('quests')}</h2><span class="muted">${n}/3</span></div><div style="margin-top:6px">${q.map(x=>`<div class="quest ${x[1]?'ok':''}"><span class="qbox">${x[1]?'&#10003;':''}</span><span class="what">${x[0]}</span><span class="qxp">+${x[2]} XP</span></div>`).join('')}</div></div>`; }
+  return `<div class="card"><div class="row"><h2 style="margin:0">${t('quests')}</h2><span class="muted">${n}/3</span></div><div style="margin-top:6px">${q.map((x,i)=>`<div class="quest tap ${x[1]?'ok':''}" onclick="tapQuest(${i})"><span class="qbox">${x[1]?'&#10003;':''}</span><span class="what">${x[0]}</span><span class="qxp">+${x[2]} XP</span></div>`).join('')}</div></div>`; }
 function badgesCard(){ const d={}; S.income.forEach(e=>d[e.date]=(d[e.date]||0)+e.amount); const tot=S.income.reduce((a,e)=>a+e.amount,0), chk=Object.values(S.checks).reduce((a,x)=>a+x.length,0);
   const B=[['🔥','bdg1',(S.best||0)>=3],['⚡','bdg2',(S.best||0)>=7],['💵','bdg3',Object.values(d).some(v=>v>=100)],['🎯','bdg4',dayHits()>0],['🏆','bdg5',tot>=1000],['📋','bdg6',chk>=10],['🐷','bdg7',S.goals.some(g=>g.saved>0)]];
-  return `<div class="card"><h2>${t('badges')} ${B.filter(b=>b[2]).length}/${B.length}</h2><div class="bgrid">${B.map(b=>`<div class="bdg ${b[2]?'':'lock'}"><i>${b[0]}</i>${t(b[1])}</div>`).join('')}</div></div>`; }
+  return `<div class="card"><h2>${t('badges')} ${B.filter(b=>b[2]).length}/${B.length}</h2><div class="bgrid">${B.map((b,i)=>`<div class="bdg tap ${b[2]?'':'lock'}" onclick="tapBadge(${i})"><i>${b[0]}</i>${t(b[1])}</div>`).join('')}</div></div>`; }
 function burst(em,n){ n=n||14; const c=document.createElement('div'); c.className='burst'; for(let i=0;i<n;i++){ const sp=document.createElement('span'); sp.textContent=em[i%em.length]; sp.style.setProperty('--x',((Math.random()*2-1)*150)+'px'); sp.style.setProperty('--y',(-(70+Math.random()*190))+'px'); sp.style.setProperty('--r',((Math.random()*720)-360)+'deg'); sp.style.animationDelay=(Math.random()*.12)+'s'; c.appendChild(sp); } document.body.appendChild(c); try{ navigator.vibrate&&navigator.vibrate(25); }catch(e){} setTimeout(()=>c.remove(),1500); }
 function delPile(i){ if(S.piles.length<=1) return; if(!confirm(t('delPileQ'))) return; const id=S.piles[i].id; S.piles.splice(i,1); const to=lastPile().id; S.out.forEach(e=>{ if(e.pile===id) e.pile=to; }); save(); render(); }
 function delGoal(i){ if(!confirm(t('delGoalQ'))) return; S.goals.splice(i,1); save(); render(); }
@@ -749,7 +816,7 @@ function buddyCard(earned, target, n){
   else if(earned > 0){ mood='rolling'; line = target ? t('bRoll',$(target-earned)) : t('bIn'); }
   else { mood='chill'; line = target ? t('bNew') : (payMode()?t('bPay'):t('bOff')); }
   if(n >= 3) line += t('bStreak',n);
-  return `<div class="card tazcard"><div class="tazbox">${buddySVG(46,mood)}</div><div class="bubble">${line}</div></div>`;
+  return `<div class="card tazcard tap" onclick="tapBuddy()"><div class="tazbox">${buddySVG(46,mood)}</div><div class="bubble">${line}</div></div>`;
 }
 
 /* ---------- boot ---------- */
@@ -779,7 +846,7 @@ function viewToday(calc){
     ${(S.income.length+S.out.length>=10 && (!S.lastBackup || daysBetween(S.lastBackup,k)>=14))?`<div class="banner b-amber"><span>${t('bkNudge')}</span><button class="btn small ghost" onclick="tab='setup';render();scrollTo(0,0)">${t('bkGo')}</button></div>`:''}
   ${activeShift()?`<div class="banner b-blue" onclick="tab='drive';render();scrollTo(0,0)"><span>${t('d_onBanner')}</span><span>›</span></div>`:''}
   ${buddyCard(day.earned,target,st)}
-  <div class="card"><h2>${S.name?esc(t('sday',S.name)):t('today')}</h2>
+  <div class="card tap" onclick="tapDay()"><h2>${S.name?esc(t('sday',S.name)):t('today')} <span class="ii">ⓘ</span></h2>
     <div class="row"><span class="big">${$(day.earned)}</span><span class="muted">${target?t('goal')+' '+$(target):(payMode()?t('paymode'):t('dayoff'))}</span></div>
     <div class="bar ${day.earned>=target&&target?'over':''}"><div style="width:${pct}%"></div></div></div>
   ${questCard(k,day,target)}
@@ -791,11 +858,11 @@ function viewToday(calc){
     <div class="grid2"><input id="inDate" type="date" value="${logDay()}"><button class="btn" onclick="addIncome()">${t('add')}</button></div>
     ${inToday.length?`<div class="chips">${inToday.map(e=>`<span class="chip" onclick="editEntry('income','${e.id}')">${esc(e.source)} ${$(e.amount)} &#9998;</span>`).join('')}</div>`:''}</div>
   <div class="card"><h2>${t('split')}</h2>
-    ${S.taxPct>0?`<div class="pile"><span class="name">🧮 ${t('taxes')} ${S.taxPct}%</span><span class="amt">${$(day.tax||0)}</span><span class="meta"><span class="muted">${t('inpile',$(onHand(calc,'tax')))}</span></span></div>`:''}
-    ${S.piles.map(p=>{ const sh=calc.short[p.id], sp=spentFrom(p.id,k,k); const m=[`<span class="muted">${t('inpile',$(onHand(calc,p.id)))}</span>`, sh>0.005?t(S.mode==='paycheck'?'fillingM':'filling',$(sh)):'', sp>0.005?`<span class="amber">${t('spentToday',$(sp))}</span>`:''].filter(Boolean).join('<br>'); const oh=onHand(calc,p.id), pc=(p.id===lastPile().id||!p.monthly)?null:Math.min(100,Math.max(0,oh/p.monthly*100)); return `<div class="pile"><span class="name">${pileIcon(p.name)} ${esc(p.name)}</span><span class="amt">+${$(day.alloc[p.id]||0)}</span>${pc!=null?`<div class="mini"><div style="width:${pc}%"></div></div>`:''}${m?`<span class="meta">${m}</span>`:''}</div>`; }).join('')}
+    ${S.taxPct>0?`<div class="pile tap" onclick="tapPile('tax')"><span class="name">🧮 ${t('taxes')} ${S.taxPct}%</span><span class="amt">${$(day.tax||0)}</span><span class="meta"><span class="muted">${t('inpile',$(onHand(calc,'tax')))}</span></span></div>`:''}
+    ${S.piles.map(p=>{ const sh=calc.short[p.id], sp=spentFrom(p.id,k,k); const m=[`<span class="muted">${t('inpile',$(onHand(calc,p.id)))}</span>`, sh>0.005?t(S.mode==='paycheck'?'fillingM':'filling',$(sh)):'', sp>0.005?`<span class="amber">${t('spentToday',$(sp))}</span>`:''].filter(Boolean).join('<br>'); const oh=onHand(calc,p.id), pc=(p.id===lastPile().id||!p.monthly)?null:Math.min(100,Math.max(0,oh/p.monthly*100)); return `<div class="pile tap" onclick="tapPile('${p.id}')"><span class="name">${pileIcon(p.name)} ${esc(p.name)}</span><span class="amt">+${$(day.alloc[p.id]||0)}</span>${pc!=null?`<div class="mini"><div style="width:${pc}%"></div></div>`:''}${m?`<span class="meta">${m}</span>`:''}</div>`; }).join('')}
     </div>
   ${goalsCard()}
-  ${S.debt.name?`<div class="card"><h2>${esc(t('owe',S.debt.name))}</h2><div class="row"><span class="big ${S.debt.owed>0?'amber':'green'}">${S.debt.owed>0?$(S.debt.owed):t('paidoff')}</span></div><div class="hint">${t('oweHint')}</div></div>`:''}
+  ${S.debt.name?`<div class="card tap" onclick="tapDebt()"><h2>${esc(t('owe',S.debt.name))}</h2><div class="row"><span class="big ${S.debt.owed>0?'amber':'green'}">${S.debt.owed>0?$(S.debt.owed):t('paidoff')}</span></div><div class="hint">${t('oweHint')}</div></div>`:''}
   <div class="card"><h2>${t('moneyout')}</h2>
     <div class="label" style="margin-top:0">${t('pileT')}</div>
     <div class="chips" style="margin-top:4px">${outPiles().map(p=>`<span class="chip pchip ${p.id===curPile()?'on':''}" data-id="${p.id}" onclick="pickPile('${p.id}')">${pileIcon(p.name)} ${esc(p.name)}</span>`).join('')}</div>
@@ -830,22 +897,22 @@ function viewWeek(calc){
   const k=todayKey(), ws=weekStart(k), we=addDays(ws,6); let earned=0,target=0,wtax=0; const alloc={}; S.piles.forEach(p=>alloc[p.id]=0); const cols=[];
   const max=1.12*Math.max(1,...S.dayTargets,...Array.from({length:7},(_,i)=>(calc.byDay[addDays(ws,i)]||{earned:0}).earned));
   for(let i=0;i<7;i++){ const d=addDays(ws,i), day=calc.byDay[d], e=day?day.earned:0; earned+=e; target+=S.dayTargets[i]; if(day){ S.piles.forEach(p=>alloc[p.id]+=day.alloc[p.id]||0); wtax+=day.tax||0; }
-    cols.push(`<div class="day ${d===k?'today':''}"><div class="col"><div class="fill" style="height:${e/max*100}%"></div>${S.dayTargets[i]?`<div class="tgt" style="bottom:${S.dayTargets[i]/max*100}%"></div>`:''}</div><span>${DAYS()[i]}</span><span>${e?Math.round(e):''}</span></div>`); }
+    cols.push(`<div class="day tap ${d===k?'today':''}" onclick="tapWeekDay('${d}')"><div class="col"><div class="fill" style="height:${e/max*100}%"></div>${S.dayTargets[i]?`<div class="tgt" style="bottom:${S.dayTargets[i]/max*100}%"></div>`:''}</div><span>${DAYS()[i]}</span><span>${e?Math.round(e):''}</span></div>`); }
   return `${wkSwitch()}<div class="top"><h1>${t('thisweek')}</h1><span class="sub">${nice(ws)} – ${nice(we)}</span></div>
-  <div class="card"><div class="row"><span class="big">${$(earned)}</span><span class="muted">${target?t('goal')+' '+$(target):''}</span></div>
+  <div class="card"><div class="row tap" onclick="tapWeekTotal()"><span class="big">${$(earned)}</span><span class="muted">${target?t('goal')+' '+$(target):''}</span></div>
   <div class="bar ${target&&earned>=target?'over':''}"><div style="width:${target?Math.min(100,earned/target*100):0}%"></div></div><div class="days">${cols.join('')}</div><div class="hint">${t('dash')}</div></div>
-  <div class="card"><h2>${t('setaside')}</h2>${S.taxPct>0?(()=>{ const tp=spentFrom('tax',ws,we); return `<div class="pile"><span class="name">${t('taxes')}</span><span class="amt">${t('left',$(wtax-tp))}</span><span class="meta">${t('setAside',$(wtax),$(tp))}</span></div>`; })():''}${S.piles.map(p=>{ const sp=spentFrom(p.id,ws,we), lf=r2(alloc[p.id]-sp);
-    return `<div class="pile"><span class="name">${esc(p.name)}</span><span class="amt ${lf<0?'amber':''}">${lf<0?t('over',$(-lf)):t('left',$(lf))}</span><span class="meta">${t('setAside',$(alloc[p.id]),$(sp))}${lf<0?t('overHint',$(-lf)):''}</span></div>`; }).join('')}
+  <div class="card"><h2>${t('setaside')}</h2>${S.taxPct>0?(()=>{ const tp=spentFrom('tax',ws,we); return `<div class="pile tap" onclick="tapPile('tax','week')"><span class="name">${t('taxes')}</span><span class="amt">${t('left',$(wtax-tp))}</span><span class="meta">${t('setAside',$(wtax),$(tp))}</span></div>`; })():''}${S.piles.map(p=>{ const sp=spentFrom(p.id,ws,we), lf=r2(alloc[p.id]-sp);
+    return `<div class="pile tap" onclick="tapPile('${p.id}','week')"><span class="name">${esc(p.name)}</span><span class="amt ${lf<0?'amber':''}">${lf<0?t('over',$(-lf)):t('left',$(lf))}</span><span class="meta">${t('setAside',$(alloc[p.id]),$(sp))}${lf<0?t('overHint',$(-lf)):''}</span></div>`; }).join('')}
     <div class="hint">${t('saHint')}</div></div>
   ${(()=>{ const bt={}; S.out.filter(e=>e.date>=ws&&e.date<=we).forEach(e=>{ const tg=e.tag||pileName(e.pile); bt[tg]=(bt[tg]||0)+e.amount; });
-    const ks=Object.keys(bt).sort((a,b)=>bt[b]-bt[a]); return ks.length?`<div class="card"><h2>${t('whereWent')}</h2>${ks.map(x=>`<div class="entry"><span>${esc(x)}</span><b>${$(bt[x])}</b></div>`).join('')}</div>`:''; })()}`;
+    const ks=Object.keys(bt).sort((a,b)=>bt[b]-bt[a]); _tags=ks; return ks.length?`<div class="card"><h2>${t('whereWent')}</h2>${ks.map((x,i)=>`<div class="entry tap" onclick="tapTag(${i})"><span>${esc(x)}</span><b>${$(bt[x])}</b></div>`).join('')}</div>`:''; })()}`;
 }
 function viewLog(){
   const days={}; S.income.forEach(e=>(days[e.date]=days[e.date]||{in:[],out:[]}).in.push(e)); S.out.forEach(e=>(days[e.date]=days[e.date]||{in:[],out:[]}).out.push(e));
   const keys=Object.keys(days).sort().reverse();
   if(!keys.length) return `<div class="top"><h1>${t('log')}</h1></div><div class="card muted">${t('nolog')}</div>`;
   return `<div class="top"><h1>${t('log')}</h1><span class="sub">${t('days',keys.length)}</span></div>`+keys.map(k=>{ const d=days[k];
-    return `<div class="card"><div class="row" style="margin-bottom:6px"><b>${nice(k)}</b><span class="green">+${$(d.in.reduce((a,e)=>a+e.amount,0))}</span></div>
+    return `<div class="card"><div class="row tap" style="margin-bottom:6px" onclick="tapLogDay('${k}')"><b>${nice(k)} <span class="ii">ⓘ</span></b><span class="green">+${$(d.in.reduce((a,e)=>a+e.amount,0))}</span></div>
     ${d.in.map(e=>editing&&editing.id===e.id?editForm('income',e):`<div class="entry" onclick="editing={kind:'income',id:'${e.id}'};render()"><span>+ ${$(e.amount)} <span class="muted">${esc(e.source)}</span></span><span class="muted">${t('editT')}</span></div>`).join('')}
     ${d.out.map(e=>editing&&editing.id===e.id?editForm('out',e):`<div class="entry" onclick="editing={kind:'out',id:'${e.id}'};render()"><span>- ${$(e.amount)} <span class="muted">${esc(e.tag||pileName(e.pile))}${e.debt?' · '+t('debt'):''}${e.note?' · '+esc(e.note):''}</span></span><span class="muted">${t('editT')}</span></div>`).join('')}</div>`; }).join('');
 }
