@@ -63,7 +63,47 @@ async def main():
         await pg.screenshot(path='/tmp/g.png')
         await pg.evaluate("tab='setup';render();scrollTo(0,0)"); await pg.wait_for_timeout(100); await pg.screenshot(path='/tmp/setup6.png')
         await pg.evaluate("setLang('es');tab='today';render()")
-        for t in ['plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
+        for t in ['drive','plan','week','history','setup']: await pg.evaluate(f"tab='{t}';render()")
+        # ---- driver features (OnTheGoGo) ----
+        await pg.evaluate("setLang('en');tab='today';render()")
+        await pg.click('nav >> text=Drive')
+        r['drive_tab']= await pg.evaluate("tab==='drive'")
+        await pg.fill('#odoIn','152340'); await pg.click('text=Start shift')
+        r['shift_started']= await pg.evaluate("!!activeShift() && activeShift().s===152340")
+        await pg.evaluate("activeShift().t0=Date.now()-4*3.6e6;save();render()")
+        await pg.fill('#odoIn','152300'); await pg.click('text=End shift')
+        r['end_below_start_blocked']= await pg.evaluate("!!activeShift()")
+        await pg.fill('#odoIn','152420'); await pg.click('text=End shift')
+        r['shift_80mi']= await pg.evaluate("!activeShift() && shMiles(S.shifts[0])===80 && Math.abs(shHours(S.shifts[0])-4)<0.05")
+        w=await pg.evaluate("weekDrive()")
+        r['week_gas_math']= abs(w['gas']-80/30*3.25)<0.01 and w['miles']==80
+        r['real_profit']= abs(w['real']-(w['earned']-w['gas']))<0.01
+        # order checker: his rule $1.50/mi out, $1/mi heading home
+        await pg.fill('#ocPay','15'); await pg.fill('#ocMi','10')
+        r['oc_15_10_take']= 'TAKE IT' in await pg.inner_text('#ocOut')
+        await pg.fill('#ocPay','12')
+        r['oc_12_10_pass']= 'PASS' in await pg.inner_text('#ocOut')
+        await pg.fill('#ocPay','14')
+        r['oc_14_10_close']= 'CLOSE CALL' in await pg.inner_text('#ocOut')
+        await pg.click('.hsw >> text=Heading home'); await pg.fill('#ocPay','12')
+        r['oc_home_12_10_take']= 'TAKE IT' in await pg.inner_text('#ocOut')
+        await pg.screenshot(path='/tmp/drive1.png', full_page=True)
+        # oil
+        await pg.fill('#oilIn','150000'); await pg.click('#oilIn ~ button')
+        r['oil_due_text']= 'Oil change in 2,580 mi' in await pg.inner_text('#app')
+        # past shift + IRS rate
+        await pg.evaluate("S.shifts.push({id:'x1',date:'2026-06-30',s:1000,e:1100,t0:null,t1:null,hrs:3,apps:[]});save()")
+        r['irs_split']= await pg.evaluate("irsRate('2026-06-30')===0.725 && irsRate('2026-07-01')===0.76")
+        # data separation from GoGo
+        r['own_key']= await pg.evaluate("KEY==='otgg1' && !!localStorage.getItem('otgg1')")
+        r['fund_hidden_no_link']= 'GPS Fund' not in await pg.inner_text('#app')
+        # migration from old shape
+        await pg.evaluate("const o=JSON.parse(localStorage.getItem('otgg1'));o.v=3;delete o.shifts;delete o.car;localStorage.setItem('otgg1',JSON.stringify(o));S=load();migrate()")
+        r['migrate_v4']= await pg.evaluate("S.v===4 && Array.isArray(S.shifts) && S.car.rate===1.5")
+        await pg.evaluate("tab='drive';render()")
+        await pg.evaluate("setLang('es');render()"); r['drive_es']= 'Manejo' in await pg.inner_text('nav')
+        await pg.evaluate("setLang('en');tab='today';S.shifts.push({id:'a1',date:todayKey(),s:5,e:null,t0:Date.now(),t1:null,hrs:null,apps:[]});save();render()")
+        r['today_shift_banner']= 'On shift' in await pg.inner_text('#app')
         r['errors']=errs
         print(json.dumps(r,indent=1)); await b.close()
         bad=[k for k,v in r.items() if v is False]

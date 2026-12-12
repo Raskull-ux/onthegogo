@@ -143,6 +143,20 @@ details.adv .card{margin-top:6px}
 #boot.off{opacity:0;pointer-events:none}
 #boot .buddy{color:#1e2b4a;margin:0 auto 6px}
 .splash{text-align:center}.splash .logo{font-size:58px;font-weight:900;letter-spacing:1px}.splash .tag2{font-size:17px;font-weight:800;opacity:.95}
+.verdict{display:none;margin-top:10px;border-radius:16px;padding:12px;border:2px solid var(--line);border-bottom-width:5px}
+.verdict.go,.verdict.mid,.verdict.no{display:block}
+.verdict b{display:block;font-size:26px;font-weight:900;letter-spacing:1px}
+.verdict span{display:block;font-size:14px;font-weight:800;margin-top:3px}
+.verdict.go{background:rgba(88,204,2,.14);border-color:var(--green);color:var(--green2)}
+.verdict.mid{background:#fff4de;border-color:#ffd58a;color:#a65f00}
+.verdict.no{background:var(--card2);border-color:var(--amber);color:var(--amber-d)}
+body.dark .verdict.mid{background:#3a2d12;border-color:#6b4a17;color:#ffc66b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.stats div{background:var(--card2);border-radius:14px;padding:10px 4px;text-align:center}
+.stats b{display:block;font-size:20px;font-weight:900}.stats span{font-size:12px;color:var(--muted);font-weight:800}
+.b-blue{background:#e2f5fe;border:2px solid #9bd9f8;color:#0f78ab;cursor:pointer}
+body.dark .b-blue{background:#123444;border-color:#1f5a75;color:#8fd6f8}
+nav button span{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -153,19 +167,21 @@ details.adv .card{margin-top:6px}
 /* OnTheGoGo: your life, babysat. Free. Everything stays on this phone. */
 const KEY = 'otgg1';
 const DEFAULTS = {
-  v:3, setupDone:false, picked:false, lang:'en', name:'', mode:'daily', taxOn:false, state:'',
+  v:4, setupDone:false, picked:false, lang:'en', name:'', mode:'daily', taxOn:false, state:'',
   sources:['DoorDash','Uber Eats','Spark','Other'],
   piles:[{id:'p1',name:'Rent or mortgage',monthly:900},{id:'p2',name:'Gas',monthly:400},{id:'p3',name:'Phone and bills',monthly:250},{id:'p4',name:'Food',monthly:300},{id:'yours',name:'Spending money',monthly:0}],
   bonusFirst:0, debt:{name:'',owed:0}, goals:[], goalLog:[],
   dayTargets:[100,100,100,100,100,100,0], tags:null,
-  plan:{}, checks:{}, income:[], out:[], off:[], startDate:null, lastBackup:null, fx:'light', bootDone:false, bootAlways:false, taxPct:0
+  plan:{}, checks:{}, income:[], out:[], off:[], startDate:null, lastBackup:null, fx:'light', bootDone:false, bootAlways:false, taxPct:0,
+  shifts:[], car:{mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.76}
 };
 let S = load();
 if(S.v < 2){ S.v = 2; S.picked = S.setupDone; S.goals = S.goals||[]; S.goalLog = S.goalLog||[]; save(); }
-function migrate(){ if(S.v >= 3) return; S.v = 3; S.bonusFirst = 0; S.mode = (S.dayTargets||[]).every(x=>!x) ? 'paycheck' : 'daily';
+function migrate(){ if(S.v < 3){ S.v = 3; S.bonusFirst = 0; S.mode = (S.dayTargets||[]).every(x=>!x) ? 'paycheck' : 'daily';
   S.piles.forEach(p=>{ if(p.monthly==null) p.monthly = Math.round((p.daily||0)*30.4); });
   const l = S.piles[S.piles.length-1]; if(l){ l.monthly = 0; if(/^(yours|tuyo)$/i.test(l.name)) l.name = S.lang==='es' ? 'Para gastar' : 'Spending money'; }
   S.taxOn = S.taxPct > 0; save(); }
+  if(S.v < 4){ S.v = 4; S.shifts = Array.isArray(S.shifts) ? S.shifts : []; S.car = Object.assign({mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.76}, S.car||{}); save(); } }
 migrate();
 let tab = S.setupDone ? 'today' : 'setup', src = null, planDow = 0, editPlan = false;
 function load(){ try{ const r = localStorage.getItem(KEY); if(r) return Object.assign(structuredClone(DEFAULTS), JSON.parse(r)); }catch(e){} return structuredClone(DEFAULTS); }
@@ -420,7 +436,161 @@ const taxAuto = c => Math.round(12 + ((STATES.find(x=>x[0]===c)||[0,0,0])[2]));
 function setTax(on){ S.taxOn=on; S.taxPct = on ? (S.taxPct>0 ? S.taxPct : (S.state ? taxAuto(S.state) : 15)) : 0; save(); render(); }
 function setState(c){ S.state=c; if(S.taxOn) S.taxPct = c ? taxAuto(c) : 15; save(); render(); }
 function setMode(m){ S.mode=m; if(m==='paycheck') S.dayTargets=[0,0,0,0,0,0,0]; else if(S.dayTargets.every(x=>!x)) S.dayTargets=[100,100,100,100,100,100,0]; save(); render(); }
-const NAVI={today:'🏠',plan:'✅',week:'📊',history:'🧾',setup:'⚙️'};
+/* ---------- driver: shifts, miles, order checker, car, taxes ---------- */
+// GPS Fund: set link to the Payhip product URL and raised to the current total. Card stays hidden while link is empty.
+const FUND = { link:'', raised:0, goal:125 };
+Object.assign(T.en,{
+  drive:'Drive', d_shift:'🚗 Shift', d_odoStart:'Odometer now', d_start:'Start shift', d_apps:'Apps you are on',
+  d_on:'On shift since {0}', d_startedAt:'Started at {0} mi · {1} so far', d_odoEnd:'Odometer now', d_end:'End shift', d_cancel:'Cancel this shift',
+  d_cancelQ:'Cancel this shift? Nothing gets saved.', d_needOdo:'Type the odometer number', d_badEnd:'End number has to be bigger than the start ({0})',
+  d_bigQ:'That is {0} miles in one shift. Is that right?', d_ended:'Shift saved: {0} mi', d_started:'Shift started. Drive safe.',
+  d_past:'Add a past shift', d_hours:'Hours (optional)', d_addShift:'Add shift', d_onBanner:'🚗 On shift · tap to end it',
+  d_check:'🤔 Worth it?', d_pay:'Offer pay $', d_miles:'Total miles', d_home:'Heading home', d_out:'Going out',
+  d_take:'TAKE IT', d_pass:'PASS', d_close:'CLOSE CALL', d_perMi:'{0} per mile · your line is {1}', d_need:'At {0} miles you want at least {1}',
+  d_chkHint:'Count all the miles: to the store plus to the customer. Change your lines under Car settings.',
+  d_week:'🧾 This week on the road', d_mi:'miles', d_hrs:'hours', d_earned:'Earned', d_gasCost:'Gas (about)', d_real:'Real profit',
+  d_perHr:'{0}/hr', d_realHr:'Real: {0}/hr after gas', d_perMile:'{0} per mile', d_wkGoal:'Week goal {0}', d_noShift:'No shifts logged this week yet. Start one when you go online.',
+  d_car:'🔧 Car', d_oilIn:'Oil change in {0} mi', d_oilDue:'Oil change due ({0} mi over)', d_oilSoon:'Oil change soon: {0} mi left',
+  d_oilSet:'Odometer at your last oil change', d_oilSave:'Save', d_oilDone:'I changed the oil', d_oilQ:'Odometer at this oil change?', d_oilSaved:'Got it. Next one tracked.',
+  d_tax:'🧮 Tax corner', d_yrMi:'{0} business miles in {1}', d_ded:'About {0} in deductions', d_dedHint:'Estimate at the IRS standard rate (72.5¢ Jan to Jun 2026, 76¢ Jul to Dec 2026). Not tax advice. Keep this log for your taxes.',
+  d_csv:'Save mileage log (CSV)', d_fund:'🛰️ GPS Fund', d_fundOf:'{0} of {1}', d_fundTxt:'Help fund automatic GPS mileage tracking. Every dollar goes to the Apple and Google fees. When it hits the goal, it gets paid and the receipt gets posted.', d_chip:'Chip in $1+',
+  d_hist:'Recent shifts', d_delQ:'Delete this shift?', d_deleted:'Shift deleted',
+  d_set:'Car settings', d_mpg:'Miles per gallon', d_gas:'Gas price $', d_oilEvery:'Oil change every (mi)', d_rate:'Your line $/mile', d_homeRate:'Heading home $/mile', d_irs:'IRS rate after 2026 $/mi',
+  d_setHint:'Your line is the lowest pay per mile you take. Heading home can be lower because those miles bring you home anyway.'
+});
+Object.assign(T.es,{
+  drive:'Manejo', d_shift:'🚗 Turno', d_odoStart:'Odómetro ahora', d_start:'Empezar turno', d_apps:'Apps en las que estás',
+  d_on:'En turno desde las {0}', d_startedAt:'Empezaste en {0} mi · {1} hasta ahora', d_odoEnd:'Odómetro ahora', d_end:'Terminar turno', d_cancel:'Cancelar este turno',
+  d_cancelQ:'¿Cancelar este turno? No se guarda nada.', d_needOdo:'Escribe el número del odómetro', d_badEnd:'El número final tiene que ser mayor que el inicial ({0})',
+  d_bigQ:'Eso son {0} millas en un turno. ¿Es correcto?', d_ended:'Turno guardado: {0} mi', d_started:'Turno empezado. Maneja con cuidado.',
+  d_past:'Añadir un turno pasado', d_hours:'Horas (opcional)', d_addShift:'Añadir turno', d_onBanner:'🚗 En turno · toca para terminarlo',
+  d_check:'🤔 ¿Vale la pena?', d_pay:'Pago de la oferta $', d_miles:'Millas en total', d_home:'Voy para casa', d_out:'Voy saliendo',
+  d_take:'TÓMALA', d_pass:'PÁSALA', d_close:'CASI', d_perMi:'{0} por milla · tu mínimo es {1}', d_need:'Para {0} millas quieres por lo menos {1}',
+  d_chkHint:'Cuenta todas las millas: hasta la tienda más hasta el cliente. Cambia tus mínimos en Ajustes del carro.',
+  d_week:'🧾 Esta semana en la calle', d_mi:'millas', d_hrs:'horas', d_earned:'Ganado', d_gasCost:'Gasolina (aprox.)', d_real:'Ganancia real',
+  d_perHr:'{0}/h', d_realHr:'Real: {0}/h después de gasolina', d_perMile:'{0} por milla', d_wkGoal:'Meta de la semana {0}', d_noShift:'Todavía no hay turnos esta semana. Empieza uno cuando te conectes.',
+  d_car:'🔧 Carro', d_oilIn:'Cambio de aceite en {0} mi', d_oilDue:'Toca cambio de aceite ({0} mi pasado)', d_oilSoon:'Cambio de aceite pronto: faltan {0} mi',
+  d_oilSet:'Odómetro en tu último cambio de aceite', d_oilSave:'Guardar', d_oilDone:'Ya cambié el aceite', d_oilQ:'¿Odómetro en este cambio de aceite?', d_oilSaved:'Listo. El próximo queda anotado.',
+  d_tax:'🧮 Impuestos', d_yrMi:'{0} millas de trabajo en {1}', d_ded:'Unos {0} en deducciones', d_dedHint:'Estimado con la tarifa estándar del IRS (72.5¢ de enero a junio de 2026, 76¢ de julio a diciembre de 2026). No es consejo de impuestos. Guarda este registro para tus impuestos.',
+  d_csv:'Guardar registro de millas (CSV)', d_fund:'🛰️ Fondo GPS', d_fundOf:'{0} de {1}', d_fundTxt:'Ayuda a pagar el rastreo automático de millas por GPS. Cada dólar va a las cuotas de Apple y Google. Cuando llegue a la meta, se paga y se publica el recibo.', d_chip:'Apoya con $1+',
+  d_hist:'Turnos recientes', d_delQ:'¿Borrar este turno?', d_deleted:'Turno borrado',
+  d_set:'Ajustes del carro', d_mpg:'Millas por galón', d_gas:'Precio de gasolina $', d_oilEvery:'Cambio de aceite cada (mi)', d_rate:'Tu mínimo $/milla', d_homeRate:'Para casa $/milla', d_irs:'Tarifa IRS después de 2026 $/mi',
+  d_setHint:'Tu mínimo es lo menos que aceptas por milla. Para casa puede ser menos porque esas millas te llevan a casa de todas formas.'
+});
+const CAR0 = { mpg:30, gas:3.25, oilEvery:5000, lastOil:0, rate:1.5, homeRate:1, irs:0.76 };
+let shiftApps = null, ocHome = false;
+const activeShift = () => S.shifts.find(x => x.e == null);
+const shMiles = x => (x.e != null && x.e >= x.s) ? x.e - x.s : 0;
+const shHours = x => x.hrs != null ? +x.hrs : (x.t0 && x.t1 ? (x.t1 - x.t0) / 3.6e6 : 0);
+const fmtMi = n => Math.round(n).toLocaleString('en-US');
+const fmtHr = h => (Math.round(h * 10) / 10).toLocaleString('en-US');
+const clock = ms => new Date(ms).toLocaleTimeString(S.lang === 'es' ? 'es-US' : 'en-US', { hour:'numeric', minute:'2-digit' });
+function irsRate(k){ if(k >= '2026-07-01' && k <= '2026-12-31') return 0.76; if(k >= '2026-01-01' && k < '2026-07-01') return 0.725; if(k.startsWith('2025')) return 0.70; return +S.car.irs || 0.76; }
+function latestOdo(){ let m = +S.car.lastOil || 0; S.shifts.forEach(x => { m = Math.max(m, x.e != null ? x.e : x.s); }); return m; }
+function odoVal(id){ const v = parseFloat(String((document.getElementById(id) || {}).value || '').replace(/,/g, '')); return v > 0 ? Math.round(v * 10) / 10 : 0; }
+function toggleApp(i){ const n = S.sources[i]; shiftApps = shiftApps || []; const j = shiftApps.indexOf(n); if(j >= 0) shiftApps.splice(j, 1); else shiftApps.push(n);
+  document.querySelectorAll('.achip').forEach(el => el.classList.toggle('on', shiftApps.includes(S.sources[+el.dataset.i]))); }
+function startShift(){ const s = odoVal('odoIn'); if(!s) return toast(t('d_needOdo'));
+  S.shifts.push({ id:uid(), date:todayKey(), s, e:null, t0:Date.now(), t1:null, hrs:null, apps:(shiftApps || []).slice() });
+  const el = document.getElementById('odoIn'); if(el) el.value = ''; save(); toast(t('d_started')); render(); }
+function endShift(){ const a = activeShift(); if(!a) return; const e = odoVal('odoIn'); if(!e) return toast(t('d_needOdo'));
+  if(e < a.s) return toast(t('d_badEnd', fmtMi(a.s))); if(e - a.s > 800 && !confirm(t('d_bigQ', fmtMi(e - a.s)))) return;
+  a.e = e; a.t1 = Date.now(); const el = document.getElementById('odoIn'); if(el) el.value = ''; save(); burst(['🚗','💨','⭐'],12); toast(t('d_ended', fmtMi(e - a.s))); render(); }
+function cancelShift(){ const a = activeShift(); if(!a || !confirm(t('d_cancelQ'))) return; S.shifts = S.shifts.filter(x => x !== a); save(); render(); }
+function addPastShift(){ const d = (document.getElementById('psDate') || {}).value || todayKey(); if(!dateOK(d)) return toast(t('badDate'));
+  const s = odoVal('psStart'), e = odoVal('psEnd'); if(!s || !e) return toast(t('d_needOdo')); if(e < s) return toast(t('d_badEnd', fmtMi(s)));
+  if(e - s > 800 && !confirm(t('d_bigQ', fmtMi(e - s)))) return; const h = parseFloat((document.getElementById('psHrs') || {}).value);
+  S.shifts.push({ id:uid(), date:d, s, e, t0:null, t1:null, hrs:h > 0 ? Math.round(h * 100) / 100 : null, apps:[] });
+  ['psStart','psEnd','psHrs'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); save(); toast(t('d_ended', fmtMi(e - s))); render(); }
+function delShift(id){ if(!confirm(t('d_delQ'))) return; const i = S.shifts.findIndex(x => x.id === id); if(i < 0) return; const [gone] = S.shifts.splice(i, 1); save(); render();
+  toast(t('d_deleted'), () => { S.shifts.splice(i, 0, gone); save(); render(); toast(t('undone')); }); }
+function ocCalc(){ const out = document.getElementById('ocOut'); if(!out) return; const p = parseFloat((document.getElementById('ocPay') || {}).value), m = parseFloat((document.getElementById('ocMi') || {}).value);
+  const line = ocHome ? +S.car.homeRate : +S.car.rate;
+  if(!(p > 0) || !(m > 0)){ out.innerHTML = ''; out.className = 'verdict'; return; }
+  const per = p / m, cls = per >= line ? 'go' : (per >= line * 0.9 ? 'mid' : 'no');
+  out.className = 'verdict ' + cls;
+  out.innerHTML = `<b>${t(cls === 'go' ? 'd_take' : cls === 'mid' ? 'd_close' : 'd_pass')}</b><span>${t('d_perMi', $(per), $(line))}</span><span>${t('d_need', fmtMi(m), $(m * line))}</span>`; }
+function setHome(v){ ocHome = v; document.querySelectorAll('.hsw button').forEach((b, i) => b.classList.toggle('on', (i === 1) === v)); ocCalc(); }
+function setCar(k, v){ const n = parseFloat(v); if(n >= 0){ S.car[k] = Math.round(n * 1000) / 1000; save(); ocCalc(); } }
+function setOil(){ const v = odoVal('oilIn'); if(!v) return toast(t('d_needOdo')); S.car.lastOil = v; save(); toast(t('d_oilSaved')); render(); }
+function oilDone(){ const v = parseFloat(String(prompt(t('d_oilQ'), latestOdo() || '') || '').replace(/,/g, '')); if(!(v > 0)) return; S.car.lastOil = Math.round(v); save(); toast(t('d_oilSaved')); render(); }
+function exportMiles(){ const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const rows = S.shifts.filter(x => x.e != null).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
+    .map(x => [x.date, x.s, x.e, shMiles(x), fmtHr(shHours(x)), (x.apps || []).join(' / '), 'Gig delivery driving', irsRate(x.date), r2(shMiles(x) * irsRate(x.date))]);
+  const csv = [['date','start_odometer','end_odometer','miles','hours','apps','purpose','irs_rate','deduction_estimate'], ...rows].map(r => r.map(q).join(',')).join('\n');
+  shareFile('onthegogo-miles-' + todayKey() + '.csv', new Blob([csv], { type:'text/csv' }), 'text/csv'); }
+function weekDrive(){ const k = todayKey(), ws = weekStart(k), we = addDays(ws, 6);
+  const sh = S.shifts.filter(x => x.e != null && x.date >= ws && x.date <= we);
+  const miles = sh.reduce((a, x) => a + shMiles(x), 0), hours = sh.reduce((a, x) => a + shHours(x), 0);
+  const earned = S.income.filter(e => e.date >= ws && e.date <= we).reduce((a, e) => a + e.amount, 0);
+  const gas = S.car.mpg > 0 ? miles / S.car.mpg * (+S.car.gas || 0) : 0;
+  return { sh, miles, hours, earned, gas, real:earned - gas, goal:S.dayTargets.reduce((a, b) => a + (+b || 0), 0) }; }
+function viewDrive(){
+  const a = activeShift(), k = todayKey(), w = weekDrive(), yr = k.slice(0, 4);
+  const yrSh = S.shifts.filter(x => x.e != null && x.date.startsWith(yr)), yrMi = yrSh.reduce((s, x) => s + shMiles(x), 0), ded = yrSh.reduce((s, x) => s + shMiles(x) * irsRate(x.date), 0);
+  if(shiftApps === null) shiftApps = S.sources.filter(x => !/^(other|otro)$/i.test(x)).slice(0, 1);
+  const lo = latestOdo(), oil = +S.car.lastOil, left = oil ? oil + (+S.car.oilEvery || 5000) - lo : null;
+  const shiftCard = a ? `
+  <div class="card" style="border-color:var(--blue)"><h2>${t('d_shift')}</h2>
+    <div class="mid">${t('d_on', clock(a.t0))}</div>
+    <div class="hint" style="margin-top:4px">${t('d_startedAt', fmtMi(a.s), fmtHr((Date.now() - a.t0) / 3.6e6) + ' ' + t('d_hrs'))}</div>
+    <div class="label">${t('d_odoEnd')}</div>
+    <input id="odoIn" type="number" inputmode="decimal" placeholder="${fmtMi(a.s)}">
+    <button class="btn" style="margin-top:8px" onclick="endShift()">${t('d_end')}</button>
+    <button class="btn ghost small" style="margin-top:8px;width:100%" onclick="cancelShift()">${t('d_cancel')}</button></div>` : `
+  <div class="card"><h2>${t('d_shift')}</h2>
+    <div class="label" style="margin-top:0">${t('d_odoStart')}</div>
+    <input id="odoIn" type="number" inputmode="decimal" placeholder="${lo ? fmtMi(lo) : '123456'}">
+    <div class="label">${t('d_apps')}</div>
+    <div class="chips" style="margin-top:4px">${S.sources.map((x, i) => `<span class="chip achip ${shiftApps.includes(x) ? 'on' : ''}" data-i="${i}" onclick="toggleApp(${i})">${esc(x)}</span>`).join('')}</div>
+    <button class="btn" onclick="startShift()">${t('d_start')}</button>
+    <details class="adv" style="margin:8px 0 0"><summary>${t('d_past')}</summary>
+      <input id="psDate" type="date" value="${k}">
+      <div class="grid2" style="margin-top:8px"><input id="psStart" type="number" inputmode="decimal" placeholder="${t('d_odoStart')}"><input id="psEnd" type="number" inputmode="decimal" placeholder="${t('d_odoEnd')}"></div>
+      <input id="psHrs" type="number" inputmode="decimal" style="margin-top:8px" placeholder="${t('d_hours')}">
+      <button class="btn ghost" style="margin-top:8px" onclick="addPastShift()">${t('d_addShift')}</button></details></div>`;
+  const checker = `
+  <div class="card"><h2>${t('d_check')}</h2>
+    <div class="langsw hsw" style="margin-bottom:10px"><button class="${!ocHome ? 'on' : ''}" onclick="setHome(false)">${t('d_out')}</button><button class="${ocHome ? 'on' : ''}" onclick="setHome(true)">${t('d_home')}</button></div>
+    <div class="grid2"><input id="ocPay" type="number" inputmode="decimal" placeholder="${t('d_pay')}" oninput="ocCalc()"><input id="ocMi" type="number" inputmode="decimal" placeholder="${t('d_miles')}" oninput="ocCalc()"></div>
+    <div id="ocOut" class="verdict"></div>
+    <div class="hint">${t('d_chkHint')}</div></div>`;
+  const wkPct = w.goal ? Math.min(100, w.earned / w.goal * 100) : 0;
+  const week = `
+  <div class="card"><h2>${t('d_week')}</h2>
+    ${w.goal ? `<div class="row"><span class="mid">${$(w.earned)}</span><span class="muted">${t('d_wkGoal', $(w.goal))}</span></div><div class="bar ${w.earned >= w.goal ? 'over' : ''}"><div style="width:${wkPct}%"></div></div>` : ''}
+    ${w.sh.length ? `<div class="stats">
+      <div><b>${fmtMi(w.miles)}</b><span>${t('d_mi')}</span></div><div><b>${fmtHr(w.hours)}</b><span>${t('d_hrs')}</span></div><div><b>${w.miles ? $(w.earned / w.miles) : '—'}</b><span>/ mi</span></div></div>
+    <div class="pile"><span class="name">${t('d_earned')}</span><span class="amt">${$(w.earned)}</span>${w.hours ? `<span class="meta">${t('d_perHr', $(w.earned / w.hours))}</span>` : ''}</div>
+    <div class="pile"><span class="name">${t('d_gasCost')}</span><span class="amt amber">-${$(w.gas)}</span><span class="meta">${fmtMi(w.miles)} mi ÷ ${S.car.mpg} mpg × ${$(S.car.gas)}</span></div>
+    <div class="pile"><span class="name">${t('d_real')}</span><span class="amt">${$(w.real)}</span>${w.hours ? `<span class="meta">${t('d_realHr', $(w.real / w.hours))}</span>` : ''}</div>`
+    : `<div class="hint" style="margin-top:${w.goal ? 10 : 0}px">${t('d_noShift')}</div>`}</div>`;
+  const car = `
+  <div class="card"><h2>${t('d_car')}</h2>
+    ${oil ? `<div class="mid ${left <= 500 ? 'amber' : ''}">${left <= 0 ? t('d_oilDue', fmtMi(-left)) : left <= 500 ? t('d_oilSoon', fmtMi(left)) : t('d_oilIn', fmtMi(left))}</div>
+      <div class="mini" style="margin-top:8px;height:12px"><div style="width:${Math.max(0, Math.min(100, (lo - oil) / (+S.car.oilEvery || 5000) * 100))}%;background:${left <= 500 ? 'var(--amber)' : 'var(--blue)'}"></div></div>
+      <button class="btn ghost" style="margin-top:10px" onclick="oilDone()">${t('d_oilDone')}</button>`
+    : `<div class="label" style="margin-top:0">${t('d_oilSet')}</div><div class="grid2"><input id="oilIn" type="number" inputmode="decimal" placeholder="${lo ? fmtMi(lo) : ''}"><button class="btn" onclick="setOil()">${t('d_oilSave')}</button></div>`}
+    <details class="adv" style="margin:10px 0 0"><summary>${t('d_set')}</summary>
+      ${[['mpg','d_mpg'],['gas','d_gas'],['oilEvery','d_oilEvery'],['rate','d_rate'],['homeRate','d_homeRate'],['irs','d_irs']].map(([f, l]) => `<div class="set"><span>${t(l)}</span><input type="number" inputmode="decimal" step="0.01" value="${S.car[f]}" onchange="setCar('${f}',this.value)"></div>`).join('')}
+      <div class="hint">${t('d_setHint')}</div></details></div>`;
+  const tax = `
+  <div class="card"><h2>${t('d_tax')}</h2>
+    <div class="mid">${t('d_ded', $(ded))}</div><div class="muted" style="margin-top:4px">${t('d_yrMi', fmtMi(yrMi), yr)}</div>
+    <button class="btn ghost" style="margin-top:10px" onclick="exportMiles()">${t('d_csv')}</button>
+    <div class="hint">${t('d_dedHint')}</div></div>`;
+  const fund = FUND.link ? `
+  <div class="card"><h2>${t('d_fund')}</h2>
+    <div class="row"><span class="mid">${t('d_fundOf', $(FUND.raised), $(FUND.goal))}</span></div>
+    <div class="bar ${FUND.raised >= FUND.goal ? 'over' : ''}"><div style="width:${Math.min(100, FUND.raised / FUND.goal * 100)}%"></div></div>
+    <div class="hint">${t('d_fundTxt')}</div>
+    <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="${esc(FUND.link)}" target="_blank" rel="noopener">${t('d_chip')}</a></div>` : '';
+  const recent = S.shifts.filter(x => x.e != null).sort((x, y) => (y.date + (y.t1 || 0)) > (x.date + (x.t1 || 0)) ? 1 : -1).slice(0, 8);
+  const hist = recent.length ? `<div class="card"><h2>${t('d_hist')}</h2>${recent.map(x => `<div class="entry" onclick="delShift('${x.id}')"><span>${nice(x.date)}</span><span class="muted">${fmtMi(shMiles(x))} mi${shHours(x) ? ' · ' + fmtHr(shHours(x)) + ' h' : ''} ×</span></div>`).join('')}</div>` : '';
+  return `<div class="top"><h1>${t('drive')}</h1></div>${shiftCard}${checker}${week}${car}${tax}${fund}${hist}<div class="credit">${t('credit')}</div>`;
+}
+
+const NAVI={today:'🏠',drive:'🚗',plan:'✅',week:'📊',history:'🧾',setup:'⚙️'};
 function pileIcon(n){ n=String(n).toLowerCase(); const m=[[/rent|mortgage|renta|hipoteca|house|casa/,'🏠'],[/gas|fuel|gasolina|car|carro|auto|transport/,'🚗'],[/food|comida|grocer/,'🍔'],[/phone|tel/,'📱'],[/bill|cuenta|insur|seguro/,'🧾'],[/kid|ni[ñn]o|child/,'🧒'],[/spend|gastar|fun|mine|yours/,'🎮'],[/sav|ahorr|emergency|fund/,'🐷'],[/tax|impuesto/,'🧮'],[/pet|dog|cat|perro|gato/,'🐶']]; for(const [r,i] of m) if(r.test(n)) return i; return '🪙'; }
 function dayHits(){ const d={}; S.income.forEach(e=>d[e.date]=(d[e.date]||0)+e.amount); return Object.keys(d).filter(k=>{ const g=S.dayTargets[parseKey(k).getDay()]; return g>0&&d[k]>=g; }).length; }
 function xpTotal(){ const days=new Set([...S.income.map(e=>e.date),...S.out.map(e=>e.date),...S.off]).size; const chk=Object.values(S.checks).reduce((a,x)=>a+x.length,0); return S.income.length*10+S.out.length*5+days*10+chk*3+S.goalLog.length*5+dayHits()*25; }
@@ -520,6 +690,7 @@ function viewToday(calc){
   return `
   ${hud(k,st)}
     ${(S.income.length+S.out.length>=10 && (!S.lastBackup || daysBetween(S.lastBackup,k)>=14))?`<div class="banner b-amber"><span>${t('bkNudge')}</span><button class="btn small ghost" onclick="tab='setup';render();scrollTo(0,0)">${t('bkGo')}</button></div>`:''}
+  ${activeShift()?`<div class="banner b-blue" onclick="tab='drive';render();scrollTo(0,0)"><span>${t('d_onBanner')}</span><span>›</span></div>`:''}
   ${buddyCard(day.earned,target,st)}
   <div class="card"><h2>${S.name?esc(t('sday',S.name)):t('today')}</h2>
     <div class="row"><span class="big">${$(day.earned)}</span><span class="muted">${target?t('goal')+' '+$(target):(payMode()?t('paymode'):t('dayoff'))}</span></div>
@@ -644,20 +815,20 @@ function viewSetup(){
   <div class="credit">${t('credit')}</div>`;
 }
 function exportData(){ S.lastBackup=todayKey(); save(); shareFile('onthegogo-backup-'+todayKey()+'.json',new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),'application/json'); }
-function importData(input){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.piles) throw 0; if(confirm(t('replaceQ'))){ S=Object.assign(structuredClone(DEFAULTS),d); ['piles','sources','goals','goalLog','income','out','off'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=structuredClone(DEFAULTS[k]); }); if(!S.piles.length) S.piles=structuredClone(DEFAULTS.piles); if(!Array.isArray(S.dayTargets)||S.dayTargets.length!==7) S.dayTargets=DEFAULTS.dayTargets.slice(); if(!S.debt||typeof S.debt!=='object') S.debt={name:'',owed:0}; S.plan=S.plan||{}; S.checks=S.checks||{}; editing=null; outTag=null; src=null; S.v=Math.min(S.v||2,S.v>=3?S.v:2); migrate(); save(); render(); } }catch(e){ alert(t('notbk')); } }; r.readAsText(f); }
+function importData(input){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.piles) throw 0; if(confirm(t('replaceQ'))){ S=Object.assign(structuredClone(DEFAULTS),d); ['piles','sources','goals','goalLog','income','out','off','shifts'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=structuredClone(DEFAULTS[k]); }); if(!S.piles.length) S.piles=structuredClone(DEFAULTS.piles); if(!Array.isArray(S.dayTargets)||S.dayTargets.length!==7) S.dayTargets=DEFAULTS.dayTargets.slice(); if(!S.debt||typeof S.debt!=='object') S.debt={name:'',owed:0}; S.car=Object.assign({mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.76},S.car||{}); S.plan=S.plan||{}; S.checks=S.checks||{}; editing=null; outTag=null; src=null; S.v=Math.min(S.v||2,S.v>=3?S.v:2); migrate(); save(); render(); } }catch(e){ alert(t('notbk')); } }; r.readAsText(f); }
 
-const KEEP=['inAmt','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
+const KEEP=['odoIn','ocPay','ocMi','psDate','psStart','psEnd','psHrs','oilIn','inAmt','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
 function grab(){ const m={}; KEEP.forEach(id=>{ const e=document.getElementById(id); if(e) m[id]=e.type==='checkbox'?e.checked:e.value; }); document.querySelectorAll('[id^="g_"]').forEach(e=>m[e.id]=e.value); return m; }
 function restore(m){ for(const id in m){ const e=document.getElementById(id); if(!e) continue; if(e.type==='checkbox') e.checked=m[id]; else if(m[id]!=='') e.value=m[id]; } }
 function render(){
   const keep=grab(), y=window.scrollY;
   const calc=computeAll();
-  const views={today:viewToday,plan:viewPlan,week:c=>wkMode==='month'?viewMonth(c):viewWeek(c),history:viewLog,setup:viewSetup};
+  const views={today:viewToday,drive:viewDrive,plan:viewPlan,week:c=>wkMode==='month'?viewMonth(c):viewWeek(c),history:viewLog,setup:viewSetup};
   document.documentElement.lang = S.lang; document.body.classList.toggle('dark', S.fx==='dark');
   document.getElementById('app').innerHTML=views[tab](calc)+`${location.search.includes('build')?`<div class="build">${BUILD_ID}</div>`:''}`;
   const nav=document.getElementById('nav'); nav.style.display=S.setupDone?'flex':'none';
   restore(keep); if(y) window.scrollTo(0,y);
-  nav.innerHTML=[['today','today'],['plan','plan'],['week','totals'],['history','log'],['setup','setup']]
+  nav.innerHTML=[['today','today'],['drive','drive'],['plan','plan'],['week','totals'],['history','log'],['setup','setup']]
     .map(([id,l])=>`<button class="${tab===id?'on':''}" onclick="if(tab!=='${id}'){tab='${id}';editPlan=false;editing=null;render();scrollTo(0,0)}"><i>${NAVI[id]}</i><span>${t(l)}</span></button>`).join('');
 }
 planDow = parseKey(todayKey()).getDay();
