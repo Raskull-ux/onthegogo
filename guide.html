@@ -2,37 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f2f6fb">
+<script>
+/* If this page was opened from a home-screen icon (installed app, not a link from inside the app), go straight to the app. */
+(function(){ try{ var sa = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if(sa && !document.referrer) location.replace('./'); }catch(e){} })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OnTheGoGo">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#060b18">
 <title>How to use OnTheGoGo</title>
 <meta property="og:title" content="How to use OnTheGoGo (60-second guide)">
-<meta property="og:description" content="Free money-piles and daily plan app. No account. Stays on your phone.">
+<meta property="og:description" content="Free app for gig drivers. Log shifts and miles, check if an order is worth it, see your real profit after gas. No account. Stays on your phone.">
 <meta property="og:image" content="https://raskull-ux.github.io/onthegogo/icon-512.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#f2f6fb;color:#1e2b4a;font-family:'Nunito',ui-rounded,system-ui,-apple-system,sans-serif;font-weight:700;font-size:16px;line-height:1.55;padding:22px 16px 60px;max-width:560px;margin:0 auto}
-  h1{font-size:32px;font-weight:900;margin-bottom:4px}
-  h2{font-size:17px;font-weight:900;margin:26px 0 8px}
-  p,li{color:#1e2b4a}
-  .sub{color:#7b88a1;margin-bottom:16px}
-  .card{border:2px solid #dde5ef;border-bottom-width:5px;border-radius:20px;padding:14px;margin-bottom:12px;background:#fff}
+  html{background:#060b18}
+  body{background:radial-gradient(1.5px 1.5px at 12% 6%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 80% 12%,rgba(255,255,255,.55),transparent 60%),radial-gradient(1.5px 1.5px at 50% 30%,rgba(255,236,170,.6),transparent 60%),radial-gradient(1px 1px at 90% 60%,rgba(120,240,225,.5),transparent 60%),radial-gradient(120% 60% at 50% 0%,#13224a 0%,transparent 70%),linear-gradient(180deg,#0a1430,#060b18 55%,#050913);background-attachment:fixed;color:#eef3ff;font-family:'Poppins',system-ui,-apple-system,sans-serif;font-weight:500;font-size:16px;line-height:1.55;padding:calc(env(safe-area-inset-top) + 22px) 16px 60px;max-width:560px;margin:0 auto}
+  h1{font-size:32px;font-weight:800;margin-bottom:4px;color:#fff;letter-spacing:-.5px}
+  h1 b{color:#f2bd4b;font-weight:800}
+  h2{font-size:17px;font-weight:700;margin:26px 0 8px;color:#fff}
+  p,li{color:#dfe7fa}
+  .sub{color:#7ff0e0;margin-bottom:16px;font-weight:600}
+  .card{border:1px solid rgba(150,180,240,.16);border-bottom:3px solid rgba(0,0,0,.35);border-radius:20px;padding:14px;margin-bottom:12px;background:rgba(15,25,50,.78)}
   ol{padding-left:22px} li{margin-bottom:8px}
-  b{font-weight:900}
+  b{font-weight:700;color:#fff}
   .lang{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
-  .lang button{background:#fff;border:2px solid #dde5ef;border-bottom-width:4px;color:#7b88a1;font-family:inherit;font-weight:900;font-size:15px;padding:11px;border-radius:14px}
-  .lang button.on{background:#1cb0f6;border-color:#1899d6;color:#fff}
-  .go{display:block;text-align:center;background:#58cc02;color:#fff;border-bottom:5px solid #46a302;border-radius:16px;text-decoration:none;padding:15px;letter-spacing:.8px;text-transform:uppercase;font-weight:900;font-size:17px;margin:18px 0}
-  .small{font-size:13px;color:#7b88a1}
+  .lang button{background:rgba(28,42,78,.55);border:1px solid rgba(150,180,240,.16);border-bottom:3px solid rgba(0,0,0,.3);color:#8d9cc2;font-family:inherit;font-weight:700;font-size:15px;padding:11px;border-radius:14px}
+  .lang button.on{background:linear-gradient(180deg,#6ff0de,#2fbcae);border-color:#2fbcae;color:#03201c}
+  .go{display:block;text-align:center;background:linear-gradient(180deg,#ffd977,#f2bd4b 55%,#e0a52f);color:#2a1c00;border-bottom:4px solid #9d6d12;border-radius:16px;text-decoration:none;padding:15px;letter-spacing:.8px;text-transform:uppercase;font-weight:800;font-size:17px;box-shadow:0 0 18px rgba(242,189,75,.28)}
+  .small{font-size:13px;color:#8d9cc2}
+  a{color:#7ff0e0}
+  .hero{height:120px;border-radius:20px;margin:6px 0 14px;background:#0a1430 url(hero.jpg) center/cover no-repeat;border:1px solid rgba(242,189,75,.25)}
   [data-l]{display:none} body.en [data-l=en],body.es [data-l=es]{display:block}
   body.en li[data-l=en],body.es li[data-l=es]{display:list-item}
   body.en .go [data-l=en],body.es .go [data-l=es],body.en .sub [data-l=en],body.es .sub [data-l=es]{display:inline}
 </style>
 </head>
 <body class="en">
-<h1>OnTheGoGo</h1>
+<h1>OnTheGo<b>Go</b></h1>
 <div class="sub"><span data-l="en">Know what you really made. 60-second guide.</span><span data-l="es">Sabe lo que de verdad ganaste. Guía de 60 segundos.</span></div>
+<div class="hero"></div>
 <div class="lang"><button class="on" onclick="L('en')">English</button><button onclick="L('es')">Español</button></div>
 <a class="go" href="./"><span data-l="en">Open OnTheGoGo</span><span data-l="es">Abrir OnTheGoGo</span></a>
 
@@ -41,8 +57,8 @@
 <div class="card"><p>Built for gig drivers. Log your shifts and miles, check if an order is worth it, and see what you really made after gas. Every dollar also gets split into piles (rent, gas, car, bills, food, you), so you know what's spoken for and what's yours. Free. No account. Nothing leaves your phone.</p></div>
 <h2>Set up (2 minutes)</h2>
 <ol class="card">
-<li><b>Put it on your home screen.</b> iPhone: open in Safari, tap Share, then Add to Home Screen. Android: Chrome menu, then Install app.</li>
-<li><b>Pick what fits you</b> (driver, job, student, parent, or scratch). You can change everything after.</li>
+<li><b>Put it on your home screen.</b> Tap Open OnTheGoGo above first, then iPhone: in Safari tap Share, then Add to Home Screen. Android: Chrome menu, then Install app.</li>
+<li><b>Tell it about your driving:</b> the apps you drive for, your car's miles per gallon, gas price, and your lowest pay per mile. You can change everything after.</li>
 <li><b>Adjust your piles.</b> Setup tab: type what each one costs you per month (rent, car insurance, gas, food). Add as many as you need. Most important first. The last pile, <b>Spending money</b>, gets whatever is left and is yours to spend.</li>
 <li><b>Tell it how you get paid.</b> Day to day (gig, tips) fills your piles a little every day. Paychecks fills them for the month, top to bottom, each time a check comes in. More than one job? Tap + New next to your sources.</li>
 </ol>
@@ -80,8 +96,8 @@
 <div class="card"><p>Hecha para choferes de apps. Registra tus turnos y millas, mira si una orden vale la pena y ve lo que de verdad ganaste después de gasolina. Además, cada dólar se reparte en montones (renta, gasolina, carro, cuentas, comida, tú), para que sepas qué está comprometido y qué es tuyo. Gratis. Sin cuenta. Nada sale de tu teléfono.</p></div>
 <h2>Configurar (2 minutos)</h2>
 <ol class="card">
-<li><b>Ponla en tu pantalla de inicio.</b> iPhone: ábrela en Safari, toca Compartir y luego Añadir a pantalla de inicio. Android: menú de Chrome y luego Instalar app.</li>
-<li><b>Escoge lo que te describe</b> (manejo, trabajo, estudiante, padre/madre, o desde cero). Después puedes cambiar todo.</li>
+<li><b>Ponla en tu pantalla de inicio.</b> Primero toca Abrir OnTheGoGo arriba. Luego, iPhone: en Safari toca Compartir y luego Añadir a pantalla de inicio. Android: menú de Chrome y luego Instalar app.</li>
+<li><b>Cuéntale cómo manejas:</b> las apps que usas, las millas por galón de tu carro, el precio de la gasolina y lo menos que aceptas por milla. Después puedes cambiar todo.</li>
 <li><b>Ajusta tus montones.</b> Pestaña Ajustes: escribe lo que te cuesta cada uno por mes (renta, seguro del carro, gasolina, comida). Añade los que necesites. Lo más importante primero. El último, <b>Para gastar</b>, recibe lo que sobra y es tuyo.</li>
 <li><b>Dile cómo te pagan.</b> Día a día llena tus montones un poco cada día. Cheques los llena para el mes, de arriba hacia abajo, cada vez que llega un cheque. ¿Más de un trabajo? Toca + Nuevo junto a tus fuentes.</li>
 </ol>
