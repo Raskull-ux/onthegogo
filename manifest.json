@@ -1,7 +1,7 @@
 {
   "name": "OnTheGoGo",
   "short_name": "OnTheGoGo",
-  "description": "Your life, babysat. Money piles and a daily plan.",
+  "description": "The free app for gig drivers. Know what you really made.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f2f6fb",

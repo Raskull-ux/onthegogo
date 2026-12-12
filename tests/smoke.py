@@ -9,7 +9,8 @@ async def main():
         pg = await ctx.new_page(); errs=[]; r={}
         pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept('Paper City')))
         await pg.goto(URL); await pg.wait_for_timeout(1800)
-        await pg.click('text=I have a job'); await pg.click('text=Start'); await pg.click('nav >> text=Today')
+        r['driver_welcome']= 'What do you drive for?' in await pg.inner_text('#app')
+        await pg.evaluate("applyTpl('job')"); await pg.click('text=Start'); await pg.click('nav >> text=Today')
         r['mode_paycheck']= await pg.evaluate("S.mode==='paycheck' && S.taxPct===0")
         await pg.click('.schip >> nth=0')
         await pg.fill('#inAmt','1200'); await pg.click('.btn:has-text("Add")')
@@ -73,7 +74,18 @@ async def main():
         await pg.evaluate("activeShift().t0=Date.now()-4*3.6e6;save();render()")
         await pg.fill('#odoIn','152300'); await pg.click('text=End shift')
         r['end_below_start_blocked']= await pg.evaluate("!!activeShift()")
-        await pg.fill('#odoIn','152420'); await pg.click('text=End shift')
+        await pg.fill('#odoIn','152420'); await pg.fill('#payIn','200'); await pg.click('text=End shift')
+        r['pay_logged_with_shift']= await pg.evaluate("shPay(S.shifts[0])===200 && S.income.some(e=>e.id===S.shifts[0].inc && e.source==='DoorDash')")
+        # every number opens an info sheet
+        await pg.click('.stats .tap >> nth=0'); r['info_sheet_opens']= await pg.locator('#sheet').count()==1
+        await pg.click('#sheet .btn:has-text("Got it")'); r['info_sheet_closes']= await pg.locator('#sheet').count()==0
+        await pg.click('.pile.tap:has-text("Gas")'); r['gas_sheet_math']= '30 mpg' in await pg.inner_text('#sheet')
+        await pg.click('#sheet .btn:has-text("Car settings")'); r['gas_sheet_opens_car']= await pg.evaluate("document.getElementById('carSet').open")
+        # edit a shift
+        await pg.click('.entry.tap >> nth=0'); r['shift_editor_opens']= await pg.locator('#esEnd').count()==1
+        await pg.fill('#esEnd','152430'); await pg.fill('#esPay','210'); await pg.click('.shed .btn:has-text("Save")')
+        r['shift_edit_saved']= await pg.evaluate("shMiles(S.shifts[0])===90 && shPay(S.shifts[0])===210 && S.income.filter(e=>e.id===S.shifts[0].inc).length===1")
+        await pg.evaluate("S.shifts[0].e=152420;linkPay(S.shifts[0],200);save();render()")
         r['shift_80mi']= await pg.evaluate("!activeShift() && shMiles(S.shifts[0])===80 && Math.abs(shHours(S.shifts[0])-4)<0.05")
         w=await pg.evaluate("weekDrive()")
         r['week_gas_math']= abs(w['gas']-80/30*3.25)<0.01 and w['miles']==80
@@ -104,6 +116,13 @@ async def main():
         await pg.evaluate("setLang('es');render()"); r['drive_es']= 'Manejo' in await pg.inner_text('nav')
         await pg.evaluate("setLang('en');tab='today';S.shifts.push({id:'a1',date:todayKey(),s:5,e:null,t0:Date.now(),t1:null,hrs:null,apps:[]});save();render()")
         r['today_shift_banner']= 'On shift' in await pg.inner_text('#app')
+        # driver welcome wizard
+        await pg.evaluate("localStorage.clear();S=structuredClone(DEFAULTS);wz=null;tab='setup';render()")
+        await pg.click('.wzchip:has-text("Spark")'); await pg.click('.wzchip:has-text("Veho")')
+        await pg.fill('.set input >> nth=1','3.59'); await pg.press('.set input >> nth=1','Tab')
+        await pg.click('text=Let\'s go')
+        r['wizard_applied']= await pg.evaluate("S.picked && S.sources.join()==='DoorDash,Spark,Veho,Other' && S.car.gas===3.59 && S.piles.some(p=>p.name==='Car upkeep')")
+        await pg.click('.btn:has-text("Start")'); r['start_goes_to_drive']= await pg.evaluate("tab==='drive'")
         r['errors']=errs
         print(json.dumps(r,indent=1)); await b.close()
         bad=[k for k,v in r.items() if v is False]

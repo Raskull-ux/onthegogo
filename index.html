@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OnTheGoGo">
 <meta name="theme-color" content="#f2f6fb">
-<meta name="description" content="OnTheGoGo: your life, babysat. Free money-piles and daily plan app.">
+<meta name="description" content="OnTheGoGo: the free app for gig drivers. Shifts, miles, real profit after gas, and is-this-order-worth-it.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="OnTheGoGo: your life, babysat">
-<meta property="og:description" content="Free app. Splits every dollar you make into piles each night and keeps your day on a plan. No account. Stays on your phone.">
+<meta property="og:title" content="OnTheGoGo: know what you really made">
+<meta property="og:description" content="Free app for gig drivers. Log shifts and miles, check if an order is worth it, see your real profit after gas. No account. Stays on your phone.">
 <meta property="og:image" content="https://raskull-ux.github.io/onthegogo/icon-512.png">
 <meta property="og:url" content="https://raskull-ux.github.io/onthegogo/">
 <meta name="twitter:card" content="summary">
@@ -157,6 +157,15 @@ body.dark .verdict.mid{background:#3a2d12;border-color:#6b4a17;color:#ffc66b}
 .b-blue{background:#e2f5fe;border:2px solid #9bd9f8;color:#0f78ab;cursor:pointer}
 body.dark .b-blue{background:#123444;border-color:#1f5a75;color:#8fd6f8}
 nav button span{white-space:nowrap}
+.sheet{position:fixed;inset:0;z-index:80;background:rgba(10,20,30,.45);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+.sheet.on{opacity:1}
+.sin{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 16px);border-top:2px solid var(--line);transform:translateY(30px);transition:transform .2s}
+.sheet.on .sin{transform:none}
+.sbody{font-size:15px;line-height:1.5;color:var(--text);font-weight:700}
+.tap{cursor:pointer}.tap:active{opacity:.6}
+.ii{font-size:13px;color:var(--blue-d);font-weight:900}
+.verdict b i{font-style:normal;font-size:15px;opacity:.7;vertical-align:middle}
+.shed{border-color:var(--blue);margin:8px 0;padding:12px}
 </style>
 </head>
 <body>
@@ -164,7 +173,7 @@ nav button span{white-space:nowrap}
 <nav id="nav"></nav>
 <div class="toast" id="toast"></div>
 <script>
-/* OnTheGoGo: your life, babysat. Free. Everything stays on this phone. */
+/* OnTheGoGo: the free app for gig drivers. Free. Everything stays on this phone. */
 const KEY = 'otgg1';
 const DEFAULTS = {
   v:4, setupDone:false, picked:false, lang:'en', name:'', mode:'daily', taxOn:false, state:'',
@@ -206,7 +215,7 @@ en:{
   nolog:'Nothing logged yet. Everything you log shows up here.', days:'{0} days', del:'Delete this entry?', debt:'debt',
   welcome:'Welcome', pick:'What fits you?', pickHint:'Pick one to get a head start. You can change everything after.',
   tGig:'I dash or drive', tJob:'I have a job', tStudent:"I'm a student", tParent:"I'm a single parent", tScratch:'Start from scratch',
-  intro:'OnTheGoGo splits every dollar you make into piles, every night, and keeps your day on a plan. Free. No account. Everything stays on this phone.',
+  intro:'The free app for gig drivers. Log your shifts, check if an order is worth it, see what you really made after gas, and split every dollar into piles. No account. Everything stays on this phone.',
   yname:'Your name', firstname:'First name', sources:'Your jobs (where money comes from)', commas:'Separate with commas.',
   piles:'Your piles: what you need each month', addpile:'+ Add a pile', newpile:'New pile',
   pilesHint:'Money fills the top piles first. Whatever is left goes to the last pile, Spending money. Needed per month: {0}.',
@@ -220,8 +229,8 @@ en:{
   bPay:'LOG YOUR PAYCHECK WHEN IT HITS.', bOff:'DAY OFF. RECHARGE.', bStreak:' {0} DAYS STRAIGHT.',
   streak:'STREAK', goalSB:'GOAL', owedSB:'OWED', off:'OFF',
   boot:['MEMORY CHECK ......... OK','LOADING PILES ........ OK','LOADING PLAN ......... OK','> READY'],
-  credit:'OnTheGoGo · your life, babysat · made by @tazmaniantrader', save:'Save', cancel:'Cancel', delete:'Delete', editT:'edit', saved:'Saved',
-  setAside:'Set aside {0} · Spent {1}', left:'left {0}', over:'over {0}', overHint:' · spent {0} more than you set aside', whereWent:'Where money went this week', notag:'(no tag)', tagsT:'Spending tags', tagsHint:'Separate with commas. A tag with the same name as a pile comes out of that pile; anything else comes out of your last pile.', spentToday:'Spent today {0}', outToday:'Out today', saHint:"Set aside = what your logged earnings put in that pile this week.", inpile:'Saved so far {0}', lvl:'Level', lvlUp:'🎉 LEVEL UP! You are level {0}', goalToast:'🎯 Goal hit! Nice.', quests:'⚡ Daily quests', q1:'Log your money', q2:'Hit your daily goal', q2b:'Check off 1 plan item', q3:'Check off 3 plan items', badges:'🏅 Badges', bdg1:'3-day streak', bdg2:'7-day streak', bdg3:'First $100 day', bdg4:'Goal crusher', bdg5:'$1,000 earned', bdg6:'Planner', bdg7:'Saver', tagline:'Your life, babysat.', fillingM:'{0} still needed this month', totals:'Totals', spendHint:'Gets whatever is left. This one is yours to spend.', perMonth:'Per month', dueDayH:'Due day', paidHow:'How do you get paid?', payDaily:'Day to day (gig, tips)', payCheck:'Paychecks', payHintD:'Your piles fill a little every day you work.', payHintP:'Each paycheck fills your piles for the month, top to bottom. The rest goes to Spending money.', taxT:'Taxes (optional)', taxOnB:'Set aside for taxes', taxOffB:'No taxes', stateT:'Pick your state', taxEst:'About {0}%: roughly 12% federal plus your state. Change the number if you know better.', taxOffHint:'Only for gig or self-employed money where nobody takes tax out for you. Skip it if you get a regular paycheck.', srcAdd:'New', srcPrompt:'Name of the job or where the money comes from', debtAdv:'Track a debt (optional)', tapHint:'Tap to edit', taxes:'Taxes', taxPct:'Taxes set aside %', taxHint:'Taken off every dollar before the piles. A rough cushion, not tax advice. 0 = off.', dueT:'Due dates (optional)', dueHint:'Day of the month and the amount. Today shows how close each pile is.', dueDay:'Day', monthly:'Amount', comingUp:'📅 Coming up', dueIn:'due {0} · in {1}d', dueToday:'DUE TODAY', haveOf:'You have {0} of {1}', fxT:'Look', fxFull:'Light', fxClean:'Dark', bootT:'Boot screen', bootOnce:'Once', bootAll:'Every time', undoB:'UNDO', undone:'Undone', monthB:'Month', weekB:'Week', mEarned:'Earned', mDays:'{0} days logged', mAvg:'Average per day: {0}', mBySource:'By source', mSpent:'Spent', mTaxes:'Taxes set aside', mBest:'Best day: {0} ({1})', csvB:'Save spreadsheet (CSV)', advanced:'Advanced', tagOpt:'Add a tag (optional)', pileT:'Comes out of', guideLink:'How to use OnTheGoGo (guide)', paidoff:'PAID OFF', badDate:'Pick a real date (not in the future, within the last year).', delPileQ:'Delete this pile? Money you spent from it moves to your last pile.', delGoalQ:'Delete this goal and its saved amount?', bkNudge:'Save a backup so you never lose your numbers.', bkGo:'Backup', shareT:'Share OnTheGoGo', shareBtn:'Send OnTheGoGo to a friend', shareTxt:'OnTheGoGo: free app that splits your money into piles every night and keeps your day on a plan. No account, stays on your phone.', linkcopied:'Link copied', installT:'Put it on your home screen', installTxt:'iPhone: open in Safari, tap Share, then Add to Home Screen. Android: Chrome menu, then Install app or Add to Home screen.', days7:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+  credit:'OnTheGoGo · for gig drivers · made by @tazmaniantrader', save:'Save', cancel:'Cancel', delete:'Delete', editT:'edit', saved:'Saved',
+  setAside:'Set aside {0} · Spent {1}', left:'left {0}', over:'over {0}', overHint:' · spent {0} more than you set aside', whereWent:'Where money went this week', notag:'(no tag)', tagsT:'Spending tags', tagsHint:'Separate with commas. A tag with the same name as a pile comes out of that pile; anything else comes out of your last pile.', spentToday:'Spent today {0}', outToday:'Out today', saHint:"Set aside = what your logged earnings put in that pile this week.", inpile:'Saved so far {0}', lvl:'Level', lvlUp:'🎉 LEVEL UP! You are level {0}', goalToast:'🎯 Goal hit! Nice.', quests:'⚡ Daily quests', q1:'Log your money', q2:'Hit your daily goal', q2b:'Check off 1 plan item', q3:'Check off 3 plan items', badges:'🏅 Badges', bdg1:'3-day streak', bdg2:'7-day streak', bdg3:'First $100 day', bdg4:'Goal crusher', bdg5:'$1,000 earned', bdg6:'Planner', bdg7:'Saver', tagline:'Know what you really made.', fillingM:'{0} still needed this month', totals:'Totals', spendHint:'Gets whatever is left. This one is yours to spend.', perMonth:'Per month', dueDayH:'Due day', paidHow:'How do you get paid?', payDaily:'Day to day (gig, tips)', payCheck:'Paychecks', payHintD:'Your piles fill a little every day you work.', payHintP:'Each paycheck fills your piles for the month, top to bottom. The rest goes to Spending money.', taxT:'Taxes (optional)', taxOnB:'Set aside for taxes', taxOffB:'No taxes', stateT:'Pick your state', taxEst:'About {0}%: roughly 12% federal plus your state. Change the number if you know better.', taxOffHint:'Only for gig or self-employed money where nobody takes tax out for you. Skip it if you get a regular paycheck.', srcAdd:'New', srcPrompt:'Name of the job or where the money comes from', debtAdv:'Track a debt (optional)', tapHint:'Tap to edit', taxes:'Taxes', taxPct:'Taxes set aside %', taxHint:'Taken off every dollar before the piles. A rough cushion, not tax advice. 0 = off.', dueT:'Due dates (optional)', dueHint:'Day of the month and the amount. Today shows how close each pile is.', dueDay:'Day', monthly:'Amount', comingUp:'📅 Coming up', dueIn:'due {0} · in {1}d', dueToday:'DUE TODAY', haveOf:'You have {0} of {1}', fxT:'Look', fxFull:'Light', fxClean:'Dark', bootT:'Boot screen', bootOnce:'Once', bootAll:'Every time', undoB:'UNDO', undone:'Undone', monthB:'Month', weekB:'Week', mEarned:'Earned', mDays:'{0} days logged', mAvg:'Average per day: {0}', mBySource:'By source', mSpent:'Spent', mTaxes:'Taxes set aside', mBest:'Best day: {0} ({1})', csvB:'Save spreadsheet (CSV)', advanced:'Advanced', tagOpt:'Add a tag (optional)', pileT:'Comes out of', guideLink:'How to use OnTheGoGo (guide)', paidoff:'PAID OFF', badDate:'Pick a real date (not in the future, within the last year).', delPileQ:'Delete this pile? Money you spent from it moves to your last pile.', delGoalQ:'Delete this goal and its saved amount?', bkNudge:'Save a backup so you never lose your numbers.', bkGo:'Backup', shareT:'Share OnTheGoGo', shareBtn:'Send OnTheGoGo to a friend', shareTxt:'OnTheGoGo: free app for gig drivers. Log shifts and miles, check if an order is worth it, see your real profit after gas. No account, stays on your phone.', linkcopied:'Link copied', installT:'Put it on your home screen', installTxt:'iPhone: open in Safari, tap Share, then Add to Home Screen. Android: Chrome menu, then Install app or Add to Home screen.', days7:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 },
 es:{
   today:'Hoy', plan:'Plan', week:'Semana', log:'Registro', setup:'Ajustes',
@@ -240,7 +249,7 @@ es:{
   nolog:'Todavía no hay nada. Todo lo que registres aparece aquí.', days:'{0} días', del:'¿Borrar esta entrada?', debt:'deuda',
   welcome:'Bienvenido', pick:'¿Qué te describe mejor?', pickHint:'Escoge uno para empezar rápido. Puedes cambiar todo después.',
   tGig:'Hago deliveries o manejo', tJob:'Tengo un trabajo', tStudent:'Soy estudiante', tParent:'Soy madre/padre soltero', tScratch:'Empezar desde cero',
-  intro:'OnTheGoGo reparte cada dólar que ganas en montones, cada noche, y organiza tu día con un plan. Gratis. Sin cuenta. Todo se queda en este teléfono.',
+  intro:'La app gratis para choferes de apps. Registra tus turnos, mira si una orden vale la pena, ve lo que de verdad ganaste después de gasolina y reparte cada dólar en montones. Sin cuenta. Todo se queda en este teléfono.',
   yname:'Tu nombre', firstname:'Nombre', sources:'Tus trabajos (de dónde viene el dinero)', commas:'Separa con comas.',
   piles:'Tus montones: lo que necesitas cada mes', addpile:'+ Añadir montón', newpile:'Nuevo montón',
   pilesHint:'El dinero llena los montones de arriba primero. Lo que sobra va al último, Para gastar. Necesitas por mes: {0}.',
@@ -254,17 +263,17 @@ es:{
   bPay:'REGISTRA TU CHEQUE CUANDO LLEGUE.', bOff:'DÍA LIBRE. A RECARGAR.', bStreak:' {0} DÍAS SEGUIDOS.',
   streak:'RACHA', goalSB:'META', owedSB:'DEBES', off:'LIBRE',
   boot:['MEMORIA .............. OK','CARGANDO MONTONES .... OK','CARGANDO PLAN ........ OK','> LISTO'],
-  credit:'OnTheGoGo · tu vida, organizada · hecho por @tazmaniantrader', save:'Guardar', cancel:'Cancelar', delete:'Borrar', editT:'editar', saved:'Guardado',
-  setAside:'Apartado {0} · Gastado {1}', left:'quedan {0}', over:'pasado {0}', overHint:' · gastaste {0} más de lo apartado', whereWent:'A dónde fue el dinero esta semana', notag:'(sin etiqueta)', tagsT:'Etiquetas de gastos', tagsHint:'Separa con comas. Una etiqueta con el mismo nombre que un montón sale de ese montón; lo demás sale de tu último montón.', spentToday:'Gastado hoy {0}', outToday:'Salió hoy', saHint:'Apartado = lo que tus ganancias registradas pusieron en ese montón esta semana.', inpile:'Guardado hasta ahora {0}', lvl:'Nivel', lvlUp:'🎉 ¡SUBISTE! Ahora eres nivel {0}', goalToast:'🎯 ¡Meta lograda! Bien.', quests:'⚡ Misiones del día', q1:'Registra tu dinero', q2:'Logra tu meta del día', q2b:'Marca 1 cosa del plan', q3:'Marca 3 cosas del plan', badges:'🏅 Insignias', bdg1:'Racha de 3 días', bdg2:'Racha de 7 días', bdg3:'Primer día de $100', bdg4:'Meta lograda', bdg5:'$1,000 ganados', bdg6:'Planificador', bdg7:'Ahorrador', tagline:'Tu vida, organizada.', fillingM:'faltan {0} este mes', totals:'Totales', spendHint:'Recibe lo que sobra. Este es tuyo para gastar.', perMonth:'Por mes', dueDayH:'Día de pago', paidHow:'¿Cómo te pagan?', payDaily:'Día a día (deliveries, propinas)', payCheck:'Cheques', payHintD:'Tus montones se llenan un poco cada día que trabajas.', payHintP:'Cada cheque llena tus montones del mes, de arriba hacia abajo. Lo demás va a Para gastar.', taxT:'Impuestos (opcional)', taxOnB:'Apartar para impuestos', taxOffB:'Sin impuestos', stateT:'Escoge tu estado', taxEst:'Alrededor de {0}%: unos 12% federal más tu estado. Cambia el número si sabes mejor.', taxOffHint:'Solo para dinero de deliveries o trabajo por tu cuenta donde nadie te retiene impuestos. Sáltalo si recibes un cheque normal.', srcAdd:'Nuevo', srcPrompt:'Nombre del trabajo o de dónde viene el dinero', debtAdv:'Llevar una deuda (opcional)', tapHint:'Toca para editar', taxes:'Impuestos', taxPct:'Impuestos apartados %', taxHint:'Se quita de cada dólar antes de los montones. Un colchón aproximado, no es consejo de impuestos. 0 = apagado.', dueT:'Fechas de pago (opcional)', dueHint:'Día del mes y cantidad. Hoy muestra qué tan cerca está cada montón.', dueDay:'Día', monthly:'Cantidad', comingUp:'📅 Próximos pagos', dueIn:'vence {0} · en {1}d', dueToday:'VENCE HOY', haveOf:'Tienes {0} de {1}', fxT:'Apariencia', fxFull:'Claro', fxClean:'Oscuro', bootT:'Pantalla de inicio', bootOnce:'Una vez', bootAll:'Siempre', undoB:'DESHACER', undone:'Deshecho', monthB:'Mes', weekB:'Semana', mEarned:'Ganado', mDays:'{0} días registrados', mAvg:'Promedio por día: {0}', mBySource:'Por fuente', mSpent:'Gastado', mTaxes:'Impuestos apartados', mBest:'Mejor día: {0} ({1})', csvB:'Guardar hoja de cálculo (CSV)', advanced:'Avanzado', tagOpt:'Añadir etiqueta (opcional)', pileT:'Sale de', guideLink:'Cómo usar OnTheGoGo (guía)', paidoff:'PAGADO', badDate:'Pon una fecha real (no futura, del último año).', delPileQ:'¿Borrar este montón? Lo que gastaste de él pasa a tu último montón.', delGoalQ:'¿Borrar esta meta y lo que llevas ahorrado?', bkNudge:'Guarda una copia para no perder tus números.', bkGo:'Copia', shareT:'Comparte OnTheGoGo', shareBtn:'Mándale OnTheGoGo a un amigo', shareTxt:'OnTheGoGo: app gratis que reparte tu dinero en montones cada noche y organiza tu día. Sin cuenta, todo queda en tu teléfono.', linkcopied:'Enlace copiado', installT:'Ponla en tu pantalla de inicio', installTxt:'iPhone: ábrela en Safari, toca Compartir y luego Añadir a pantalla de inicio. Android: menú de Chrome y luego Instalar app o Añadir a pantalla de inicio.', days7:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
+  credit:'OnTheGoGo · para choferes de apps · hecho por @tazmaniantrader', save:'Guardar', cancel:'Cancelar', delete:'Borrar', editT:'editar', saved:'Guardado',
+  setAside:'Apartado {0} · Gastado {1}', left:'quedan {0}', over:'pasado {0}', overHint:' · gastaste {0} más de lo apartado', whereWent:'A dónde fue el dinero esta semana', notag:'(sin etiqueta)', tagsT:'Etiquetas de gastos', tagsHint:'Separa con comas. Una etiqueta con el mismo nombre que un montón sale de ese montón; lo demás sale de tu último montón.', spentToday:'Gastado hoy {0}', outToday:'Salió hoy', saHint:'Apartado = lo que tus ganancias registradas pusieron en ese montón esta semana.', inpile:'Guardado hasta ahora {0}', lvl:'Nivel', lvlUp:'🎉 ¡SUBISTE! Ahora eres nivel {0}', goalToast:'🎯 ¡Meta lograda! Bien.', quests:'⚡ Misiones del día', q1:'Registra tu dinero', q2:'Logra tu meta del día', q2b:'Marca 1 cosa del plan', q3:'Marca 3 cosas del plan', badges:'🏅 Insignias', bdg1:'Racha de 3 días', bdg2:'Racha de 7 días', bdg3:'Primer día de $100', bdg4:'Meta lograda', bdg5:'$1,000 ganados', bdg6:'Planificador', bdg7:'Ahorrador', tagline:'Sabe lo que de verdad ganaste.', fillingM:'faltan {0} este mes', totals:'Totales', spendHint:'Recibe lo que sobra. Este es tuyo para gastar.', perMonth:'Por mes', dueDayH:'Día de pago', paidHow:'¿Cómo te pagan?', payDaily:'Día a día (deliveries, propinas)', payCheck:'Cheques', payHintD:'Tus montones se llenan un poco cada día que trabajas.', payHintP:'Cada cheque llena tus montones del mes, de arriba hacia abajo. Lo demás va a Para gastar.', taxT:'Impuestos (opcional)', taxOnB:'Apartar para impuestos', taxOffB:'Sin impuestos', stateT:'Escoge tu estado', taxEst:'Alrededor de {0}%: unos 12% federal más tu estado. Cambia el número si sabes mejor.', taxOffHint:'Solo para dinero de deliveries o trabajo por tu cuenta donde nadie te retiene impuestos. Sáltalo si recibes un cheque normal.', srcAdd:'Nuevo', srcPrompt:'Nombre del trabajo o de dónde viene el dinero', debtAdv:'Llevar una deuda (opcional)', tapHint:'Toca para editar', taxes:'Impuestos', taxPct:'Impuestos apartados %', taxHint:'Se quita de cada dólar antes de los montones. Un colchón aproximado, no es consejo de impuestos. 0 = apagado.', dueT:'Fechas de pago (opcional)', dueHint:'Día del mes y cantidad. Hoy muestra qué tan cerca está cada montón.', dueDay:'Día', monthly:'Cantidad', comingUp:'📅 Próximos pagos', dueIn:'vence {0} · en {1}d', dueToday:'VENCE HOY', haveOf:'Tienes {0} de {1}', fxT:'Apariencia', fxFull:'Claro', fxClean:'Oscuro', bootT:'Pantalla de inicio', bootOnce:'Una vez', bootAll:'Siempre', undoB:'DESHACER', undone:'Deshecho', monthB:'Mes', weekB:'Semana', mEarned:'Ganado', mDays:'{0} días registrados', mAvg:'Promedio por día: {0}', mBySource:'Por fuente', mSpent:'Gastado', mTaxes:'Impuestos apartados', mBest:'Mejor día: {0} ({1})', csvB:'Guardar hoja de cálculo (CSV)', advanced:'Avanzado', tagOpt:'Añadir etiqueta (opcional)', pileT:'Sale de', guideLink:'Cómo usar OnTheGoGo (guía)', paidoff:'PAGADO', badDate:'Pon una fecha real (no futura, del último año).', delPileQ:'¿Borrar este montón? Lo que gastaste de él pasa a tu último montón.', delGoalQ:'¿Borrar esta meta y lo que llevas ahorrado?', bkNudge:'Guarda una copia para no perder tus números.', bkGo:'Copia', shareT:'Comparte OnTheGoGo', shareBtn:'Mándale OnTheGoGo a un amigo', shareTxt:'OnTheGoGo: app gratis para choferes de apps. Registra turnos y millas, mira si una orden vale la pena y ve tu ganancia real después de gasolina. Sin cuenta, todo queda en tu teléfono.', linkcopied:'Enlace copiado', installT:'Ponla en tu pantalla de inicio', installTxt:'iPhone: ábrela en Safari, toca Compartir y luego Añadir a pantalla de inicio. Android: menú de Chrome y luego Instalar app o Añadir a pantalla de inicio.', days7:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
 }};
 function t(k,...a){ let s = (T[S.lang]||T.en)[k] ?? T.en[k] ?? k; a.forEach((v,i)=> s = String(s).replace('{'+i+'}', v)); return s; }
 const DAYS = () => t('days7');
 
 /* ---------- quick-start templates ---------- */
 const TPL = {
-  gig:{ en:{sources:['DoorDash','Uber Eats','Spark','Instacart','Other'],piles:[['Rent or mortgage',900],['Gas',400],['Phone and bills',250],['Food',300],['Spending money',0]],goals:[['Emergency fund',500],['Car repairs',300]],
+  gig:{ en:{sources:['DoorDash','Uber Eats','Spark','Instacart','Other'],piles:[['Rent or mortgage',900],['Gas',400],['Car upkeep',100],['Phone and bills',250],['Food',300],['Spending money',0]],goals:[['Emergency fund',500],['Car repairs',300]],
           plan:[['7:00','Wake up, shower, eat'],['9:00','Errands, rest'],['11:00','DASH LUNCH (to 2:00)',1],['2:00','Eat, rest'],['4:30','DASH DINNER (to 8:30)',1],['8:30','Home, dinner'],['9:00','Log your money, set aside your piles',1],['9:30','Free time'],['12:00','Sleep']]},
-        es:{sources:['DoorDash','Uber Eats','Spark','Instacart','Otro'],piles:[['Renta o hipoteca',900],['Gasolina',400],['Teléfono y cuentas',250],['Comida',300],['Para gastar',0]],goals:[['Fondo de emergencia',500],['Arreglos del carro',300]],
+        es:{sources:['DoorDash','Uber Eats','Spark','Instacart','Otro'],piles:[['Renta o hipoteca',900],['Gasolina',400],['Mantenimiento del carro',100],['Teléfono y cuentas',250],['Comida',300],['Para gastar',0]],goals:[['Fondo de emergencia',500],['Arreglos del carro',300]],
           plan:[['7:00','Levantarse, bañarse, comer'],['9:00','Diligencias, descansar'],['11:00','DELIVERY ALMUERZO (hasta 2:00)',1],['2:00','Comer, descansar'],['4:30','DELIVERY CENA (hasta 8:30)',1],['8:30','Casa, cenar'],['9:00','Registrar el dinero, apartar montones',1],['9:30','Tiempo libre'],['12:00','Dormir']]},
         targets:[150,0,120,120,150,150,150] },
   job:{ en:{sources:['Paycheck','Side hustle','Other'],piles:[['Rent or mortgage',900],['Bills',300],['Car and gas',300],['Food',350],['Spending money',0]],goals:[['Emergency fund',1000]],
@@ -445,18 +454,32 @@ Object.assign(T.en,{
   d_cancelQ:'Cancel this shift? Nothing gets saved.', d_needOdo:'Type the odometer number', d_badEnd:'End number has to be bigger than the start ({0})',
   d_bigQ:'That is {0} miles in one shift. Is that right?', d_ended:'Shift saved: {0} mi', d_started:'Shift started. Drive safe.',
   d_past:'Add a past shift', d_hours:'Hours (optional)', d_addShift:'Add shift', d_onBanner:'🚗 On shift · tap to end it',
+  d_made:'What you made this shift $', d_madeHint:'Total from all your apps, tips included. Goes straight into Money in.', d_noPayQ:'You did not type what you made. End the shift anyway? You can add it later by tapping the shift.',
+  d_editStart:'Fix start odometer', d_editStartQ:'Start odometer for this shift?',
   d_check:'🤔 Worth it?', d_pay:'Offer pay $', d_miles:'Total miles', d_home:'Heading home', d_out:'Going out',
   d_take:'TAKE IT', d_pass:'PASS', d_close:'CLOSE CALL', d_perMi:'{0} per mile · your line is {1}', d_need:'At {0} miles you want at least {1}',
-  d_chkHint:'Count all the miles: to the store plus to the customer. Change your lines under Car settings.',
+  d_chkHint:'Count all the miles: to the store plus to the customer. Tap the result to see how it decides.',
   d_week:'🧾 This week on the road', d_mi:'miles', d_hrs:'hours', d_earned:'Earned', d_gasCost:'Gas (about)', d_real:'Real profit',
-  d_perHr:'{0}/hr', d_realHr:'Real: {0}/hr after gas', d_perMile:'{0} per mile', d_wkGoal:'Week goal {0}', d_noShift:'No shifts logged this week yet. Start one when you go online.',
+  d_perHr:'{0}/hr', d_realHr:'Real: {0}/hr after gas', d_wkGoal:'Week goal {0}', d_noShift:'No shifts logged this week yet. Start one when you go online.',
   d_car:'🔧 Car', d_oilIn:'Oil change in {0} mi', d_oilDue:'Oil change due ({0} mi over)', d_oilSoon:'Oil change soon: {0} mi left',
   d_oilSet:'Odometer at your last oil change', d_oilSave:'Save', d_oilDone:'I changed the oil', d_oilQ:'Odometer at this oil change?', d_oilSaved:'Got it. Next one tracked.',
-  d_tax:'🧮 Tax corner', d_yrMi:'{0} business miles in {1}', d_ded:'About {0} in deductions', d_dedHint:'Estimate at the IRS standard rate (72.5¢ Jan to Jun 2026, 76¢ Jul to Dec 2026). Not tax advice. Keep this log for your taxes.',
+  d_tax:'🧮 Tax corner', d_yrMi:'{0} business miles in {1}', d_ded:'About {0} in deductions', d_dedHint:'Tap the number to see how it adds up. Not tax advice.',
   d_csv:'Save mileage log (CSV)', d_fund:'🛰️ GPS Fund', d_fundOf:'{0} of {1}', d_fundTxt:'Help fund automatic GPS mileage tracking. Every dollar goes to the Apple and Google fees. When it hits the goal, it gets paid and the receipt gets posted.', d_chip:'Chip in $1+',
-  d_hist:'Recent shifts', d_delQ:'Delete this shift?', d_deleted:'Shift deleted',
+  d_hist:'Shifts', d_histHint:'Tap a shift to see it or fix it.', d_showAll:'Show all {0} shifts', d_showLess:'Show fewer', d_delQ:'Delete this shift?', d_deleted:'Shift deleted', d_savedSh:'Shift updated',
   d_set:'Car settings', d_mpg:'Miles per gallon', d_gas:'Gas price $', d_oilEvery:'Oil change every (mi)', d_rate:'Your line $/mile', d_homeRate:'Heading home $/mile', d_irs:'IRS rate after 2026 $/mi',
-  d_setHint:'Your line is the lowest pay per mile you take. Heading home can be lower because those miles bring you home anyway.'
+  d_setHint:'Your line is the lowest pay per mile you take. Heading home can be lower because those miles bring you home anyway.',
+  e_title:'Shift on {0}', e_date:'Date', e_start:'Start odometer', e_end:'End odometer', e_made:'Made $', e_apps:'Apps',
+  e_sum:'{0} mi · {1} h · {2}/mi', e_ded:'Deduction estimate {0}', e_noPay:'No pay logged',
+  i_ok:'Got it', i_miles:'Miles this week', i_milesB:'Added up from the odometer numbers on your shifts ({0} shifts). One looks wrong? Tap it under Shifts to fix it.',
+  i_hours:'Hours this week', i_hoursB:'Time between Start shift and End shift, or the hours you typed for a past shift.',
+  i_permi:'Pay per mile', i_permiB:'What you earned this week ({0}) divided by your miles ({1}). Your line is {2} a mile. Above it, the miles paid off.',
+  i_earned:'Earned this week', i_earnedB:'Everything you logged this week, either at End shift or on the Today tab. Taxes and piles come out of this.', i_openLog:'Open the Log',
+  i_gas:'Gas cost', i_gasB:'{0} miles ÷ {1} mpg = {2} gallons × {3} = about {4}. Change your MPG or gas price to make it closer.', i_openCar:'Car settings',
+  i_real:'Real profit', i_realB:'What you earned minus gas. It does not count wear and tear on the car. That is what the IRS mileage deduction is for at tax time.',
+  i_ded:'How the deduction adds up', i_dedB:'{0} miles × 72.5¢ (Jan to Jun 2026) + {1} miles × 76¢ (Jul to Dec 2026){2} = about {3}. This lowers the income you pay tax on. It is not money back. Not tax advice.', i_dedOther:' + {0} miles at other rates',
+  i_verdict:'How "Worth it?" decides', i_verdictB:'Pay ÷ miles = pay per mile. At or above your line ({0} going out, {1} heading home): TAKE IT. Within 10% under: CLOSE CALL, your call. Lower: PASS.',
+  i_oil:'Oil change', i_oilB:'Last change at {0} mi. Every {1} mi. Your car is at about {2} mi from your latest shift.', i_fund:'GPS Fund', i_fundB:'Raised {0} of {1}. The money pays the Apple ($99/year) and Google ($25) developer fees so OnTheGoGo can track miles by GPS in the background.',
+  w_apps:'What do you drive for?', w_appsHint:'Tap all that apply. You can change them later.', w_car:'Your car', w_carHint:'Used to figure your real profit after gas.', w_line:'Your order line', w_go:"Let's go", w_ready:"You're set. Start a shift when you go online."
 });
 Object.assign(T.es,{
   drive:'Manejo', d_shift:'🚗 Turno', d_odoStart:'Odómetro ahora', d_start:'Empezar turno', d_apps:'Apps en las que estás',
@@ -464,60 +487,109 @@ Object.assign(T.es,{
   d_cancelQ:'¿Cancelar este turno? No se guarda nada.', d_needOdo:'Escribe el número del odómetro', d_badEnd:'El número final tiene que ser mayor que el inicial ({0})',
   d_bigQ:'Eso son {0} millas en un turno. ¿Es correcto?', d_ended:'Turno guardado: {0} mi', d_started:'Turno empezado. Maneja con cuidado.',
   d_past:'Añadir un turno pasado', d_hours:'Horas (opcional)', d_addShift:'Añadir turno', d_onBanner:'🚗 En turno · toca para terminarlo',
+  d_made:'Lo que ganaste en este turno $', d_madeHint:'El total de todas tus apps, con propinas. Entra directo a Dinero que entra.', d_noPayQ:'No escribiste lo que ganaste. ¿Terminar el turno de todas formas? Puedes añadirlo después tocando el turno.',
+  d_editStart:'Corregir odómetro inicial', d_editStartQ:'¿Odómetro inicial de este turno?',
   d_check:'🤔 ¿Vale la pena?', d_pay:'Pago de la oferta $', d_miles:'Millas en total', d_home:'Voy para casa', d_out:'Voy saliendo',
   d_take:'TÓMALA', d_pass:'PÁSALA', d_close:'CASI', d_perMi:'{0} por milla · tu mínimo es {1}', d_need:'Para {0} millas quieres por lo menos {1}',
-  d_chkHint:'Cuenta todas las millas: hasta la tienda más hasta el cliente. Cambia tus mínimos en Ajustes del carro.',
+  d_chkHint:'Cuenta todas las millas: hasta la tienda más hasta el cliente. Toca el resultado para ver cómo decide.',
   d_week:'🧾 Esta semana en la calle', d_mi:'millas', d_hrs:'horas', d_earned:'Ganado', d_gasCost:'Gasolina (aprox.)', d_real:'Ganancia real',
-  d_perHr:'{0}/h', d_realHr:'Real: {0}/h después de gasolina', d_perMile:'{0} por milla', d_wkGoal:'Meta de la semana {0}', d_noShift:'Todavía no hay turnos esta semana. Empieza uno cuando te conectes.',
+  d_perHr:'{0}/h', d_realHr:'Real: {0}/h después de gasolina', d_wkGoal:'Meta de la semana {0}', d_noShift:'Todavía no hay turnos esta semana. Empieza uno cuando te conectes.',
   d_car:'🔧 Carro', d_oilIn:'Cambio de aceite en {0} mi', d_oilDue:'Toca cambio de aceite ({0} mi pasado)', d_oilSoon:'Cambio de aceite pronto: faltan {0} mi',
   d_oilSet:'Odómetro en tu último cambio de aceite', d_oilSave:'Guardar', d_oilDone:'Ya cambié el aceite', d_oilQ:'¿Odómetro en este cambio de aceite?', d_oilSaved:'Listo. El próximo queda anotado.',
-  d_tax:'🧮 Impuestos', d_yrMi:'{0} millas de trabajo en {1}', d_ded:'Unos {0} en deducciones', d_dedHint:'Estimado con la tarifa estándar del IRS (72.5¢ de enero a junio de 2026, 76¢ de julio a diciembre de 2026). No es consejo de impuestos. Guarda este registro para tus impuestos.',
+  d_tax:'🧮 Impuestos', d_yrMi:'{0} millas de trabajo en {1}', d_ded:'Unos {0} en deducciones', d_dedHint:'Toca el número para ver cómo se suma. No es consejo de impuestos.',
   d_csv:'Guardar registro de millas (CSV)', d_fund:'🛰️ Fondo GPS', d_fundOf:'{0} de {1}', d_fundTxt:'Ayuda a pagar el rastreo automático de millas por GPS. Cada dólar va a las cuotas de Apple y Google. Cuando llegue a la meta, se paga y se publica el recibo.', d_chip:'Apoya con $1+',
-  d_hist:'Turnos recientes', d_delQ:'¿Borrar este turno?', d_deleted:'Turno borrado',
+  d_hist:'Turnos', d_histHint:'Toca un turno para verlo o corregirlo.', d_showAll:'Ver los {0} turnos', d_showLess:'Ver menos', d_delQ:'¿Borrar este turno?', d_deleted:'Turno borrado', d_savedSh:'Turno actualizado',
   d_set:'Ajustes del carro', d_mpg:'Millas por galón', d_gas:'Precio de gasolina $', d_oilEvery:'Cambio de aceite cada (mi)', d_rate:'Tu mínimo $/milla', d_homeRate:'Para casa $/milla', d_irs:'Tarifa IRS después de 2026 $/mi',
-  d_setHint:'Tu mínimo es lo menos que aceptas por milla. Para casa puede ser menos porque esas millas te llevan a casa de todas formas.'
+  d_setHint:'Tu mínimo es lo menos que aceptas por milla. Para casa puede ser menos porque esas millas te llevan a casa de todas formas.',
+  e_title:'Turno del {0}', e_date:'Fecha', e_start:'Odómetro inicial', e_end:'Odómetro final', e_made:'Ganado $', e_apps:'Apps',
+  e_sum:'{0} mi · {1} h · {2}/mi', e_ded:'Deducción estimada {0}', e_noPay:'Sin pago registrado',
+  i_ok:'Entendido', i_miles:'Millas esta semana', i_milesB:'Sumadas de los números del odómetro de tus turnos ({0} turnos). ¿Alguno se ve mal? Tócalo en Turnos para corregirlo.',
+  i_hours:'Horas esta semana', i_hoursB:'El tiempo entre Empezar turno y Terminar turno, o las horas que escribiste en un turno pasado.',
+  i_permi:'Pago por milla', i_permiB:'Lo que ganaste esta semana ({0}) dividido entre tus millas ({1}). Tu mínimo es {2} por milla. Por encima, las millas valieron la pena.',
+  i_earned:'Ganado esta semana', i_earnedB:'Todo lo que registraste esta semana, al terminar un turno o en la pestaña Hoy. De aquí salen los impuestos y los montones.', i_openLog:'Abrir el Registro',
+  i_gas:'Costo de gasolina', i_gasB:'{0} millas ÷ {1} mpg = {2} galones × {3} = unos {4}. Cambia tus mpg o el precio de la gasolina para que sea más exacto.', i_openCar:'Ajustes del carro',
+  i_real:'Ganancia real', i_realB:'Lo que ganaste menos la gasolina. No cuenta el desgaste del carro. Para eso es la deducción de millas del IRS a la hora de los impuestos.',
+  i_ded:'Cómo se suma la deducción', i_dedB:'{0} millas × 72.5¢ (enero a junio de 2026) + {1} millas × 76¢ (julio a diciembre de 2026){2} = unos {3}. Esto baja el ingreso sobre el que pagas impuestos. No es dinero de vuelta. No es consejo de impuestos.', i_dedOther:' + {0} millas a otras tarifas',
+  i_verdict:'Cómo decide "¿Vale la pena?"', i_verdictB:'Pago ÷ millas = pago por milla. Igual o más que tu mínimo ({0} saliendo, {1} para casa): TÓMALA. Hasta 10% menos: CASI, tú decides. Menos: PÁSALA.',
+  i_oil:'Cambio de aceite', i_oilB:'Último cambio en {0} mi. Cada {1} mi. Tu carro está en unas {2} mi según tu último turno.', i_fund:'Fondo GPS', i_fundB:'Recaudado {0} de {1}. El dinero paga las cuotas de desarrollador de Apple ($99 al año) y Google ($25) para que OnTheGoGo pueda contar millas por GPS en segundo plano.',
+  w_apps:'¿Para qué apps manejas?', w_appsHint:'Toca todas las que uses. Puedes cambiarlas después.', w_car:'Tu carro', w_carHint:'Se usa para calcular tu ganancia real después de gasolina.', w_line:'Tu mínimo por orden', w_go:'¡Vamos!', w_ready:'Listo. Empieza un turno cuando te conectes.'
 });
 const CAR0 = { mpg:30, gas:3.25, oilEvery:5000, lastOil:0, rate:1.5, homeRate:1, irs:0.76 };
-let shiftApps = null, ocHome = false;
+let shiftApps = null, ocHome = false, shEdit = null, shAll = false, carOpen = false;
 const activeShift = () => S.shifts.find(x => x.e == null);
 const shMiles = x => (x.e != null && x.e >= x.s) ? x.e - x.s : 0;
 const shHours = x => x.hrs != null ? +x.hrs : (x.t0 && x.t1 ? (x.t1 - x.t0) / 3.6e6 : 0);
+const shPay = x => { const e = x.inc && S.income.find(i => i.id === x.inc); return e ? e.amount : 0; };
 const fmtMi = n => Math.round(n).toLocaleString('en-US');
 const fmtHr = h => (Math.round(h * 10) / 10).toLocaleString('en-US');
 const clock = ms => new Date(ms).toLocaleTimeString(S.lang === 'es' ? 'es-US' : 'en-US', { hour:'numeric', minute:'2-digit' });
 function irsRate(k){ if(k >= '2026-07-01' && k <= '2026-12-31') return 0.76; if(k >= '2026-01-01' && k < '2026-07-01') return 0.725; if(k.startsWith('2025')) return 0.70; return +S.car.irs || 0.76; }
 function latestOdo(){ let m = +S.car.lastOil || 0; S.shifts.forEach(x => { m = Math.max(m, x.e != null ? x.e : x.s); }); return m; }
-function odoVal(id){ const v = parseFloat(String((document.getElementById(id) || {}).value || '').replace(/,/g, '')); return v > 0 ? Math.round(v * 10) / 10 : 0; }
+function numIn(id){ const v = parseFloat(String((document.getElementById(id) || {}).value || '').replace(/,/g, '')); return v > 0 ? v : 0; }
+function odoVal(id){ const v = numIn(id); return v ? Math.round(v * 10) / 10 : 0; }
+/* info sheet: every number on the Drive tab opens one of these */
+function sheet(title, body, btns){ closeSheet(); const el = document.createElement('div'); el.id = 'sheet'; el.className = 'sheet';
+  el.innerHTML = `<div class="sin" onclick="event.stopPropagation()"><h2>${title}</h2><div class="sbody">${body}</div>${(btns || []).map(b => `<button class="btn ghost" style="margin-top:8px" onclick="closeSheet();${b[1]}">${b[0]}</button>`).join('')}<button class="btn" style="margin-top:8px" onclick="closeSheet()">${t('i_ok')}</button></div>`;
+  el.onclick = closeSheet; document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); }
+function closeSheet(){ const el = document.getElementById('sheet'); if(el) el.remove(); }
+function info(k){ const w = weekDrive();
+  if(k === 'miles') return sheet(t('i_miles'), t('i_milesB', w.sh.length));
+  if(k === 'hours') return sheet(t('i_hours'), t('i_hoursB'));
+  if(k === 'permi') return sheet(t('i_permi'), t('i_permiB', $(w.earned), fmtMi(w.miles), $(S.car.rate)));
+  if(k === 'earned') return sheet(t('i_earned'), t('i_earnedB'), [[t('i_openLog'), "tab='history';render();scrollTo(0,0)"]]);
+  if(k === 'gas'){ const gal = S.car.mpg > 0 ? w.miles / S.car.mpg : 0; return sheet(t('i_gas'), t('i_gasB', fmtMi(w.miles), S.car.mpg, fmtHr(gal), $(S.car.gas), $(w.gas)), [[t('i_openCar'), 'openCar()']]); }
+  if(k === 'real') return sheet(t('i_real'), t('i_realB'));
+  if(k === 'ded'){ const yr = todayKey().slice(0, 4); let a = 0, b = 0, o = 0, tot = 0; S.shifts.filter(x => x.e != null && x.date.startsWith(yr)).forEach(x => { const m = shMiles(x), r = irsRate(x.date); tot += m * r; if(r === 0.725) a += m; else if(r === 0.76 && x.date.startsWith('2026')) b += m; else o += m; });
+    return sheet(t('i_ded'), t('i_dedB', fmtMi(a), fmtMi(b), o ? t('i_dedOther', fmtMi(o)) : '', $(tot))); }
+  if(k === 'verdict') return sheet(t('i_verdict'), t('i_verdictB', $(S.car.rate), $(S.car.homeRate)), [[t('i_openCar'), 'openCar()']]);
+  if(k === 'oil') return sheet(t('i_oil'), t('i_oilB', fmtMi(S.car.lastOil), fmtMi(S.car.oilEvery), fmtMi(latestOdo())), [[t('d_oilDone'), 'oilDone()'], [t('i_openCar'), 'openCar()']]);
+  if(k === 'fund') return sheet(t('i_fund'), t('i_fundB', $(FUND.raised), $(FUND.goal)));
+}
+function openCar(){ carOpen = true; tab = 'drive'; render(); const el = document.getElementById('carSet'); if(el) el.scrollIntoView({ block:'center' }); }
 function toggleApp(i){ const n = S.sources[i]; shiftApps = shiftApps || []; const j = shiftApps.indexOf(n); if(j >= 0) shiftApps.splice(j, 1); else shiftApps.push(n);
   document.querySelectorAll('.achip').forEach(el => el.classList.toggle('on', shiftApps.includes(S.sources[+el.dataset.i]))); }
 function startShift(){ const s = odoVal('odoIn'); if(!s) return toast(t('d_needOdo'));
-  S.shifts.push({ id:uid(), date:todayKey(), s, e:null, t0:Date.now(), t1:null, hrs:null, apps:(shiftApps || []).slice() });
+  S.shifts.push({ id:uid(), date:todayKey(), s, e:null, t0:Date.now(), t1:null, hrs:null, apps:(shiftApps || []).slice(), inc:null });
   const el = document.getElementById('odoIn'); if(el) el.value = ''; save(); toast(t('d_started')); render(); }
+function linkPay(x, amt){ amt = r2(amt || 0); const e = x.inc && S.income.find(i => i.id === x.inc);
+  if(amt > 0){ if(e){ e.amount = amt; e.date = x.date; } else { const id = uid(); S.income.push({ id, date:x.date, amount:amt, source:(x.apps && x.apps[0]) || S.sources[0] }); x.inc = id; } }
+  else if(e){ S.income = S.income.filter(i => i !== e); x.inc = null; } }
 function endShift(){ const a = activeShift(); if(!a) return; const e = odoVal('odoIn'); if(!e) return toast(t('d_needOdo'));
   if(e < a.s) return toast(t('d_badEnd', fmtMi(a.s))); if(e - a.s > 800 && !confirm(t('d_bigQ', fmtMi(e - a.s)))) return;
-  a.e = e; a.t1 = Date.now(); const el = document.getElementById('odoIn'); if(el) el.value = ''; save(); burst(['🚗','💨','⭐'],12); toast(t('d_ended', fmtMi(e - a.s))); render(); }
+  const pay = numIn('payIn'); if(!pay && !confirm(t('d_noPayQ'))) return;
+  a.e = e; a.t1 = Date.now(); linkPay(a, pay); ['odoIn','payIn'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  save(); burst(pay ? ['🚗','💰','🪙','⭐'] : ['🚗','💨','⭐'], pay ? 16 : 10); toast(t('d_ended', fmtMi(e - a.s))); render(); }
 function cancelShift(){ const a = activeShift(); if(!a || !confirm(t('d_cancelQ'))) return; S.shifts = S.shifts.filter(x => x !== a); save(); render(); }
+function fixStart(){ const a = activeShift(); if(!a) return; const v = parseFloat(String(prompt(t('d_editStartQ'), a.s) || '').replace(/,/g, '')); if(!(v > 0)) return; a.s = Math.round(v * 10) / 10; save(); toast(t('saved')); render(); }
 function addPastShift(){ const d = (document.getElementById('psDate') || {}).value || todayKey(); if(!dateOK(d)) return toast(t('badDate'));
   const s = odoVal('psStart'), e = odoVal('psEnd'); if(!s || !e) return toast(t('d_needOdo')); if(e < s) return toast(t('d_badEnd', fmtMi(s)));
-  if(e - s > 800 && !confirm(t('d_bigQ', fmtMi(e - s)))) return; const h = parseFloat((document.getElementById('psHrs') || {}).value);
-  S.shifts.push({ id:uid(), date:d, s, e, t0:null, t1:null, hrs:h > 0 ? Math.round(h * 100) / 100 : null, apps:[] });
-  ['psStart','psEnd','psHrs'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); save(); toast(t('d_ended', fmtMi(e - s))); render(); }
-function delShift(id){ if(!confirm(t('d_delQ'))) return; const i = S.shifts.findIndex(x => x.id === id); if(i < 0) return; const [gone] = S.shifts.splice(i, 1); save(); render();
-  toast(t('d_deleted'), () => { S.shifts.splice(i, 0, gone); save(); render(); toast(t('undone')); }); }
+  if(e - s > 800 && !confirm(t('d_bigQ', fmtMi(e - s)))) return; const h = numIn('psHrs');
+  const x = { id:uid(), date:d, s, e, t0:null, t1:null, hrs:h ? Math.round(h * 100) / 100 : null, apps:[S.sources[0]], inc:null }; S.shifts.push(x); linkPay(x, numIn('psPay'));
+  ['psStart','psEnd','psHrs','psPay'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); save(); toast(t('d_ended', fmtMi(e - s))); render(); }
+function openShift(id){ shEdit = shEdit === id ? null : id; render(); const el = document.getElementById('sh_' + id); if(el) el.scrollIntoView({ block:'center' }); }
+function saveShift(){ const x = S.shifts.find(y => y.id === shEdit); if(!x) return; const d = document.getElementById('esDate').value || x.date; if(!dateOK(d)) return toast(t('badDate'));
+  const s = odoVal('esStart'), e = odoVal('esEnd'); if(!s || !e) return toast(t('d_needOdo')); if(e < s) return toast(t('d_badEnd', fmtMi(s)));
+  if(e - s > 800 && !confirm(t('d_bigQ', fmtMi(e - s)))) return; const h = numIn('esHrs');
+  x.date = d; x.s = s; x.e = e; x.hrs = h ? Math.round(h * 100) / 100 : null;
+  linkPay(x, numIn('esPay')); shEdit = null; save(); toast(t('d_savedSh')); render(); }
+function delShift(id){ if(!confirm(t('d_delQ'))) return; const i = S.shifts.findIndex(x => x.id === id); if(i < 0) return; const [gone] = S.shifts.splice(i, 1);
+  const inc = gone.inc && S.income.find(e => e.id === gone.inc), ii = inc ? S.income.indexOf(inc) : -1; if(inc) S.income.splice(ii, 1);
+  shEdit = null; save(); render();
+  toast(t('d_deleted'), () => { S.shifts.splice(i, 0, gone); if(inc) S.income.splice(ii, 0, inc); save(); render(); toast(t('undone')); }); }
 function ocCalc(){ const out = document.getElementById('ocOut'); if(!out) return; const p = parseFloat((document.getElementById('ocPay') || {}).value), m = parseFloat((document.getElementById('ocMi') || {}).value);
   const line = ocHome ? +S.car.homeRate : +S.car.rate;
   if(!(p > 0) || !(m > 0)){ out.innerHTML = ''; out.className = 'verdict'; return; }
   const per = p / m, cls = per >= line ? 'go' : (per >= line * 0.9 ? 'mid' : 'no');
   out.className = 'verdict ' + cls;
-  out.innerHTML = `<b>${t(cls === 'go' ? 'd_take' : cls === 'mid' ? 'd_close' : 'd_pass')}</b><span>${t('d_perMi', $(per), $(line))}</span><span>${t('d_need', fmtMi(m), $(m * line))}</span>`; }
+  out.innerHTML = `<b>${t(cls === 'go' ? 'd_take' : cls === 'mid' ? 'd_close' : 'd_pass')} <i>ⓘ</i></b><span>${t('d_perMi', $(per), $(line))}</span><span>${t('d_need', fmtMi(m), $(m * line))}</span>`; }
 function setHome(v){ ocHome = v; document.querySelectorAll('.hsw button').forEach((b, i) => b.classList.toggle('on', (i === 1) === v)); ocCalc(); }
 function setCar(k, v){ const n = parseFloat(v); if(n >= 0){ S.car[k] = Math.round(n * 1000) / 1000; save(); ocCalc(); } }
 function setOil(){ const v = odoVal('oilIn'); if(!v) return toast(t('d_needOdo')); S.car.lastOil = v; save(); toast(t('d_oilSaved')); render(); }
 function oilDone(){ const v = parseFloat(String(prompt(t('d_oilQ'), latestOdo() || '') || '').replace(/,/g, '')); if(!(v > 0)) return; S.car.lastOil = Math.round(v); save(); toast(t('d_oilSaved')); render(); }
 function exportMiles(){ const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const rows = S.shifts.filter(x => x.e != null).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
-    .map(x => [x.date, x.s, x.e, shMiles(x), fmtHr(shHours(x)), (x.apps || []).join(' / '), 'Gig delivery driving', irsRate(x.date), r2(shMiles(x) * irsRate(x.date))]);
-  const csv = [['date','start_odometer','end_odometer','miles','hours','apps','purpose','irs_rate','deduction_estimate'], ...rows].map(r => r.map(q).join(',')).join('\n');
+    .map(x => [x.date, x.s, x.e, shMiles(x), fmtHr(shHours(x)), (x.apps || []).join(' / '), 'Gig delivery driving', shPay(x) || '', irsRate(x.date), r2(shMiles(x) * irsRate(x.date))]);
+  const csv = [['date','start_odometer','end_odometer','miles','hours','apps','purpose','earned','irs_rate','deduction_estimate'], ...rows].map(r => r.map(q).join(',')).join('\n');
   shareFile('onthegogo-miles-' + todayKey() + '.csv', new Blob([csv], { type:'text/csv' }), 'text/csv'); }
 function weekDrive(){ const k = todayKey(), ws = weekStart(k), we = addDays(ws, 6);
   const sh = S.shifts.filter(x => x.e != null && x.date >= ws && x.date <= we);
@@ -525,18 +597,31 @@ function weekDrive(){ const k = todayKey(), ws = weekStart(k), we = addDays(ws, 
   const earned = S.income.filter(e => e.date >= ws && e.date <= we).reduce((a, e) => a + e.amount, 0);
   const gas = S.car.mpg > 0 ? miles / S.car.mpg * (+S.car.gas || 0) : 0;
   return { sh, miles, hours, earned, gas, real:earned - gas, goal:S.dayTargets.reduce((a, b) => a + (+b || 0), 0) }; }
+function shiftEditor(x){ const m = shMiles(x), p = shPay(x), h = shHours(x);
+  return `<div class="card shed" id="sh_${x.id}"><div class="row"><b>${t('e_title', nice(x.date))}</b><button class="iconbtn" style="padding:4px 10px" onclick="openShift('${x.id}')">×</button></div>
+    <div class="stats" style="margin:10px 0"><div><b>${fmtMi(m)}</b><span>${t('d_mi')}</span></div><div><b>${p ? $(p) : '—'}</b><span>${t('d_earned')}</span></div><div><b>${p && m ? $(p / m) : '—'}</b><span>/ mi</span></div></div>
+    <div class="hint" style="margin:0 0 8px">${h ? fmtHr(h) + ' h · ' : ''}${t('e_ded', $(m * irsRate(x.date)))}${(x.apps || []).length ? ' · ' + esc(x.apps.join(', ')) : ''}</div>
+    <div class="label">${t('e_date')}</div><input id="esDate" type="date" value="${x.date}">
+    <div class="grid2" style="margin-top:8px"><div><div class="label" style="margin-top:0">${t('e_start')}</div><input id="esStart" type="number" inputmode="decimal" value="${x.s}"></div><div><div class="label" style="margin-top:0">${t('e_end')}</div><input id="esEnd" type="number" inputmode="decimal" value="${x.e}"></div></div>
+    <div class="grid2" style="margin-top:8px"><div><div class="label" style="margin-top:0">${t('d_hours')}</div><input id="esHrs" type="number" inputmode="decimal" value="${h ? r2(h) : ''}"></div><div><div class="label" style="margin-top:0">${t('e_made')}</div><input id="esPay" type="number" inputmode="decimal" value="${p || ''}" placeholder="${t('e_noPay')}"></div></div>
+    <div class="grid2" style="margin-top:10px"><button class="btn" onclick="saveShift()">${t('save')}</button><button class="btn ghost" onclick="openShift('${x.id}')">${t('cancel')}</button></div>
+    <button class="btn red" style="margin-top:8px" onclick="delShift('${x.id}')">${t('delete')}</button></div>`; }
 function viewDrive(){
   const a = activeShift(), k = todayKey(), w = weekDrive(), yr = k.slice(0, 4);
   const yrSh = S.shifts.filter(x => x.e != null && x.date.startsWith(yr)), yrMi = yrSh.reduce((s, x) => s + shMiles(x), 0), ded = yrSh.reduce((s, x) => s + shMiles(x) * irsRate(x.date), 0);
-  if(shiftApps === null) shiftApps = S.sources.filter(x => !/^(other|otro)$/i.test(x)).slice(0, 1);
+  if(shiftApps) shiftApps = shiftApps.filter(x => S.sources.includes(x));
+  if(!shiftApps || !shiftApps.length) shiftApps = S.sources.filter(x => !/^(other|otro)$/i.test(x)).slice(0, 1);
   const lo = latestOdo(), oil = +S.car.lastOil, left = oil ? oil + (+S.car.oilEvery || 5000) - lo : null;
   const shiftCard = a ? `
   <div class="card" style="border-color:var(--blue)"><h2>${t('d_shift')}</h2>
     <div class="mid">${t('d_on', clock(a.t0))}</div>
-    <div class="hint" style="margin-top:4px">${t('d_startedAt', fmtMi(a.s), fmtHr((Date.now() - a.t0) / 3.6e6) + ' ' + t('d_hrs'))}</div>
+    <div class="hint tap" style="margin-top:4px" onclick="fixStart()">${t('d_startedAt', fmtMi(a.s), fmtHr((Date.now() - a.t0) / 3.6e6) + ' ' + t('d_hrs'))} · <u>${t('d_editStart')}</u></div>
     <div class="label">${t('d_odoEnd')}</div>
     <input id="odoIn" type="number" inputmode="decimal" placeholder="${fmtMi(a.s)}">
-    <button class="btn" style="margin-top:8px" onclick="endShift()">${t('d_end')}</button>
+    <div class="label">${t('d_made')}</div>
+    <input id="payIn" type="number" inputmode="decimal" step="0.01" placeholder="0.00">
+    <div class="hint" style="margin-top:6px">${t('d_madeHint')}</div>
+    <button class="btn" style="margin-top:10px" onclick="endShift()">${t('d_end')}</button>
     <button class="btn ghost small" style="margin-top:8px;width:100%" onclick="cancelShift()">${t('d_cancel')}</button></div>` : `
   <div class="card"><h2>${t('d_shift')}</h2>
     <div class="label" style="margin-top:0">${t('d_odoStart')}</div>
@@ -546,50 +631,52 @@ function viewDrive(){
     <button class="btn" onclick="startShift()">${t('d_start')}</button>
     <details class="adv" style="margin:8px 0 0"><summary>${t('d_past')}</summary>
       <input id="psDate" type="date" value="${k}">
-      <div class="grid2" style="margin-top:8px"><input id="psStart" type="number" inputmode="decimal" placeholder="${t('d_odoStart')}"><input id="psEnd" type="number" inputmode="decimal" placeholder="${t('d_odoEnd')}"></div>
-      <input id="psHrs" type="number" inputmode="decimal" style="margin-top:8px" placeholder="${t('d_hours')}">
+      <div class="grid2" style="margin-top:8px"><input id="psStart" type="number" inputmode="decimal" placeholder="${t('e_start')}"><input id="psEnd" type="number" inputmode="decimal" placeholder="${t('e_end')}"></div>
+      <div class="grid2" style="margin-top:8px"><input id="psHrs" type="number" inputmode="decimal" placeholder="${t('d_hours')}"><input id="psPay" type="number" inputmode="decimal" placeholder="${t('e_made')}"></div>
       <button class="btn ghost" style="margin-top:8px" onclick="addPastShift()">${t('d_addShift')}</button></details></div>`;
   const checker = `
   <div class="card"><h2>${t('d_check')}</h2>
     <div class="langsw hsw" style="margin-bottom:10px"><button class="${!ocHome ? 'on' : ''}" onclick="setHome(false)">${t('d_out')}</button><button class="${ocHome ? 'on' : ''}" onclick="setHome(true)">${t('d_home')}</button></div>
     <div class="grid2"><input id="ocPay" type="number" inputmode="decimal" placeholder="${t('d_pay')}" oninput="ocCalc()"><input id="ocMi" type="number" inputmode="decimal" placeholder="${t('d_miles')}" oninput="ocCalc()"></div>
-    <div id="ocOut" class="verdict"></div>
+    <div id="ocOut" class="verdict tap" onclick="info('verdict')"></div>
     <div class="hint">${t('d_chkHint')}</div></div>`;
   const wkPct = w.goal ? Math.min(100, w.earned / w.goal * 100) : 0;
   const week = `
   <div class="card"><h2>${t('d_week')}</h2>
-    ${w.goal ? `<div class="row"><span class="mid">${$(w.earned)}</span><span class="muted">${t('d_wkGoal', $(w.goal))}</span></div><div class="bar ${w.earned >= w.goal ? 'over' : ''}"><div style="width:${wkPct}%"></div></div>` : ''}
+    ${w.goal ? `<div class="row tap" onclick="info('earned')"><span class="mid">${$(w.earned)}</span><span class="muted">${t('d_wkGoal', $(w.goal))}</span></div><div class="bar ${w.earned >= w.goal ? 'over' : ''}"><div style="width:${wkPct}%"></div></div>` : ''}
     ${w.sh.length ? `<div class="stats">
-      <div><b>${fmtMi(w.miles)}</b><span>${t('d_mi')}</span></div><div><b>${fmtHr(w.hours)}</b><span>${t('d_hrs')}</span></div><div><b>${w.miles ? $(w.earned / w.miles) : '—'}</b><span>/ mi</span></div></div>
-    <div class="pile"><span class="name">${t('d_earned')}</span><span class="amt">${$(w.earned)}</span>${w.hours ? `<span class="meta">${t('d_perHr', $(w.earned / w.hours))}</span>` : ''}</div>
-    <div class="pile"><span class="name">${t('d_gasCost')}</span><span class="amt amber">-${$(w.gas)}</span><span class="meta">${fmtMi(w.miles)} mi ÷ ${S.car.mpg} mpg × ${$(S.car.gas)}</span></div>
-    <div class="pile"><span class="name">${t('d_real')}</span><span class="amt">${$(w.real)}</span>${w.hours ? `<span class="meta">${t('d_realHr', $(w.real / w.hours))}</span>` : ''}</div>`
+      <div class="tap" onclick="info('miles')"><b>${fmtMi(w.miles)}</b><span>${t('d_mi')} ⓘ</span></div><div class="tap" onclick="info('hours')"><b>${fmtHr(w.hours)}</b><span>${t('d_hrs')} ⓘ</span></div><div class="tap" onclick="info('permi')"><b>${w.miles ? $(w.earned / w.miles) : '—'}</b><span>/ mi ⓘ</span></div></div>
+    <div class="pile tap" onclick="info('earned')"><span class="name">${t('d_earned')} <span class="ii">ⓘ</span></span><span class="amt">${$(w.earned)}</span>${w.hours ? `<span class="meta">${t('d_perHr', $(w.earned / w.hours))}</span>` : ''}</div>
+    <div class="pile tap" onclick="info('gas')"><span class="name">${t('d_gasCost')} <span class="ii">ⓘ</span></span><span class="amt amber">-${$(w.gas)}</span><span class="meta">${fmtMi(w.miles)} mi ÷ ${S.car.mpg} mpg × ${$(S.car.gas)}</span></div>
+    <div class="pile tap" onclick="info('real')"><span class="name">${t('d_real')} <span class="ii">ⓘ</span></span><span class="amt">${$(w.real)}</span>${w.hours ? `<span class="meta">${t('d_realHr', $(w.real / w.hours))}</span>` : ''}</div>`
     : `<div class="hint" style="margin-top:${w.goal ? 10 : 0}px">${t('d_noShift')}</div>`}</div>`;
   const car = `
   <div class="card"><h2>${t('d_car')}</h2>
-    ${oil ? `<div class="mid ${left <= 500 ? 'amber' : ''}">${left <= 0 ? t('d_oilDue', fmtMi(-left)) : left <= 500 ? t('d_oilSoon', fmtMi(left)) : t('d_oilIn', fmtMi(left))}</div>
-      <div class="mini" style="margin-top:8px;height:12px"><div style="width:${Math.max(0, Math.min(100, (lo - oil) / (+S.car.oilEvery || 5000) * 100))}%;background:${left <= 500 ? 'var(--amber)' : 'var(--blue)'}"></div></div>
+    ${oil ? `<div class="tap" onclick="info('oil')"><div class="mid ${left <= 500 ? 'amber' : ''}">${left <= 0 ? t('d_oilDue', fmtMi(-left)) : left <= 500 ? t('d_oilSoon', fmtMi(left)) : t('d_oilIn', fmtMi(left))} <span class="ii">ⓘ</span></div>
+      <div class="mini" style="margin-top:8px;height:12px"><div style="width:${Math.max(0, Math.min(100, (lo - oil) / (+S.car.oilEvery || 5000) * 100))}%;background:${left <= 500 ? 'var(--amber)' : 'var(--blue)'}"></div></div></div>
       <button class="btn ghost" style="margin-top:10px" onclick="oilDone()">${t('d_oilDone')}</button>`
     : `<div class="label" style="margin-top:0">${t('d_oilSet')}</div><div class="grid2"><input id="oilIn" type="number" inputmode="decimal" placeholder="${lo ? fmtMi(lo) : ''}"><button class="btn" onclick="setOil()">${t('d_oilSave')}</button></div>`}
-    <details class="adv" style="margin:10px 0 0"><summary>${t('d_set')}</summary>
+    <details class="adv" id="carSet" style="margin:10px 0 0" ${carOpen ? 'open' : ''} ontoggle="carOpen=this.open"><summary>${t('d_set')}</summary>
       ${[['mpg','d_mpg'],['gas','d_gas'],['oilEvery','d_oilEvery'],['rate','d_rate'],['homeRate','d_homeRate'],['irs','d_irs']].map(([f, l]) => `<div class="set"><span>${t(l)}</span><input type="number" inputmode="decimal" step="0.01" value="${S.car[f]}" onchange="setCar('${f}',this.value)"></div>`).join('')}
       <div class="hint">${t('d_setHint')}</div></details></div>`;
   const tax = `
   <div class="card"><h2>${t('d_tax')}</h2>
-    <div class="mid">${t('d_ded', $(ded))}</div><div class="muted" style="margin-top:4px">${t('d_yrMi', fmtMi(yrMi), yr)}</div>
+    <div class="tap" onclick="info('ded')"><div class="mid">${t('d_ded', $(ded))} <span class="ii">ⓘ</span></div><div class="muted" style="margin-top:4px">${t('d_yrMi', fmtMi(yrMi), yr)}</div></div>
     <button class="btn ghost" style="margin-top:10px" onclick="exportMiles()">${t('d_csv')}</button>
     <div class="hint">${t('d_dedHint')}</div></div>`;
   const fund = FUND.link ? `
   <div class="card"><h2>${t('d_fund')}</h2>
-    <div class="row"><span class="mid">${t('d_fundOf', $(FUND.raised), $(FUND.goal))}</span></div>
-    <div class="bar ${FUND.raised >= FUND.goal ? 'over' : ''}"><div style="width:${Math.min(100, FUND.raised / FUND.goal * 100)}%"></div></div>
+    <div class="tap" onclick="info('fund')"><div class="row"><span class="mid">${t('d_fundOf', $(FUND.raised), $(FUND.goal))} <span class="ii">ⓘ</span></span></div>
+    <div class="bar ${FUND.raised >= FUND.goal ? 'over' : ''}"><div style="width:${Math.min(100, FUND.raised / FUND.goal * 100)}%"></div></div></div>
     <div class="hint">${t('d_fundTxt')}</div>
     <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="${esc(FUND.link)}" target="_blank" rel="noopener">${t('d_chip')}</a></div>` : '';
-  const recent = S.shifts.filter(x => x.e != null).sort((x, y) => (y.date + (y.t1 || 0)) > (x.date + (x.t1 || 0)) ? 1 : -1).slice(0, 8);
-  const hist = recent.length ? `<div class="card"><h2>${t('d_hist')}</h2>${recent.map(x => `<div class="entry" onclick="delShift('${x.id}')"><span>${nice(x.date)}</span><span class="muted">${fmtMi(shMiles(x))} mi${shHours(x) ? ' · ' + fmtHr(shHours(x)) + ' h' : ''} ×</span></div>`).join('')}</div>` : '';
+  const done = S.shifts.filter(x => x.e != null).sort((x, y) => x.date === y.date ? (y.t1 || 0) - (x.t1 || 0) : (y.date > x.date ? 1 : -1));
+  const list = shAll ? done : done.slice(0, 8);
+  const hist = done.length ? `<div class="card"><h2>${t('d_hist')}</h2>${list.map(x => shEdit === x.id ? shiftEditor(x) : `<div class="entry tap" id="sh_${x.id}" onclick="openShift('${x.id}')"><span>${nice(x.date)}</span><span class="muted">${fmtMi(shMiles(x))} mi${shHours(x) ? ' · ' + fmtHr(shHours(x)) + ' h' : ''}${shPay(x) ? ' · <span class="green">' + $(shPay(x)) + '</span>' : ''} ›</span></div>`).join('')}
+    ${done.length > 8 ? `<button class="btn ghost small" style="width:100%;margin-top:8px" onclick="shAll=!shAll;render()">${shAll ? t('d_showLess') : t('d_showAll', done.length)}</button>` : ''}
+    <div class="hint">${t('d_histHint')}</div></div>` : '';
   return `<div class="top"><h1>${t('drive')}</h1></div>${shiftCard}${checker}${week}${car}${tax}${fund}${hist}<div class="credit">${t('credit')}</div>`;
 }
-
 const NAVI={today:'🏠',drive:'🚗',plan:'✅',week:'📊',history:'🧾',setup:'⚙️'};
 function pileIcon(n){ n=String(n).toLowerCase(); const m=[[/rent|mortgage|renta|hipoteca|house|casa/,'🏠'],[/gas|fuel|gasolina|car|carro|auto|transport/,'🚗'],[/food|comida|grocer/,'🍔'],[/phone|tel/,'📱'],[/bill|cuenta|insur|seguro/,'🧾'],[/kid|ni[ñn]o|child/,'🧒'],[/spend|gastar|fun|mine|yours/,'🎮'],[/sav|ahorr|emergency|fund/,'🐷'],[/tax|impuesto/,'🧮'],[/pet|dog|cat|perro|gato/,'🐶']]; for(const [r,i] of m) if(r.test(n)) return i; return '🪙'; }
 function dayHits(){ const d={}; S.income.forEach(e=>d[e.date]=(d[e.date]||0)+e.amount); return Object.keys(d).filter(k=>{ const g=S.dayTargets[parseKey(k).getDay()]; return g>0&&d[k]>=g; }).length; }
@@ -763,13 +850,28 @@ function viewLog(){
     ${d.out.map(e=>editing&&editing.id===e.id?editForm('out',e):`<div class="entry" onclick="editing={kind:'out',id:'${e.id}'};render()"><span>- ${$(e.amount)} <span class="muted">${esc(e.tag||pileName(e.pile))}${e.debt?' · '+t('debt'):''}${e.note?' · '+esc(e.note):''}</span></span><span class="muted">${t('editT')}</span></div>`).join('')}</div>`; }).join('');
 }
 function langSwitch(){ return `<div class="langsw"><button class="${S.lang==='en'?'on':''}" onclick="setLang('en')">English</button><button class="${S.lang==='es'?'on':''}" onclick="setLang('es')">Español</button></div>`; }
-function viewPicker(){
+const WZ_APPS=['DoorDash','Uber Eats','Spark','Instacart','Grubhub','Amazon Flex','Veho','Uber','Lyft'];
+let wz=null;
+function wzInit(){ if(!wz) wz={apps:['DoorDash'],mpg:30,gas:3.25,rate:1.5,homeRate:1}; }
+function wzApp(i){ const n=WZ_APPS[i], j=wz.apps.indexOf(n); if(j>=0) wz.apps.splice(j,1); else wz.apps.push(n); document.querySelectorAll('.wzchip').forEach(el=>el.classList.toggle('on',wz.apps.includes(WZ_APPS[+el.dataset.i]))); }
+function wzSet(k,v){ const n=parseFloat(v); if(n>0) wz[k]=n; }
+function wzGo(){ wzInit(); applyTpl('gig'); S.sources=[...(wz.apps.length?wz.apps:['DoorDash']), S.lang==='es'?'Otro':'Other']; src=null; shiftApps=null;
+  Object.assign(S.car,{mpg:wz.mpg,gas:wz.gas,rate:wz.rate,homeRate:wz.homeRate}); save(); render(); scrollTo(0,0); }
+function viewPicker(){ wzInit();
   return `<div class="top"><h1>OnTheGoGo</h1></div>${langSwitch()}
   <div class="card" style="display:flex;gap:14px;align-items:center"><div>${buddySVG(52,'hype')}</div><p style="line-height:1.5">${t('intro')}</p></div>
-  <h2 style="margin:16px 2px 10px">${t('pick')}</h2>
-  ${[['gig','tGig','🚗'],['job','tJob','💼'],['student','tStudent','🎒'],['parent','tParent','👨‍👧']].map(([k,lbl,ic])=>`<button class="tplbtn" onclick="applyTpl('${k}')"><span>${ic}</span>${t(lbl)}</button>`).join('')}
-  <button class="btn ghost" style="margin-top:6px" onclick="applyTpl('scratch')">${t('tScratch')}</button>
-  <div class="hint" style="margin-top:10px">${t('pickHint')}</div>
+  <div class="card"><h2>${t('w_apps')}</h2>
+    <div class="chips" style="margin-top:0">${WZ_APPS.map((x,i)=>`<span class="chip wzchip ${wz.apps.includes(x)?'on':''}" data-i="${i}" onclick="wzApp(${i})">${esc(x)}</span>`).join('')}</div>
+    <div class="hint" style="margin-top:0">${t('w_appsHint')}</div></div>
+  <div class="card"><h2>${t('w_car')}</h2>
+    <div class="set"><span>${t('d_mpg')}</span><input type="number" inputmode="decimal" value="${wz.mpg}" onchange="wzSet('mpg',this.value)"></div>
+    <div class="set"><span>${t('d_gas')}</span><input type="number" inputmode="decimal" step="0.01" value="${wz.gas}" onchange="wzSet('gas',this.value)"></div>
+    <div class="hint" style="margin-top:0">${t('w_carHint')}</div></div>
+  <div class="card"><h2>${t('w_line')}</h2>
+    <div class="set"><span>${t('d_rate')}</span><input type="number" inputmode="decimal" step="0.05" value="${wz.rate}" onchange="wzSet('rate',this.value)"></div>
+    <div class="set"><span>${t('d_homeRate')}</span><input type="number" inputmode="decimal" step="0.05" value="${wz.homeRate}" onchange="wzSet('homeRate',this.value)"></div>
+    <div class="hint" style="margin-top:0">${t('d_setHint')}</div></div>
+  <button class="btn" onclick="wzGo()">${t('w_go')}</button>
   <div class="card" style="margin-top:14px"><h2>${t('installT')}</h2><div class="hint" style="margin-top:0">${t('installTxt')}</div><a class="glink" href="guide.html">${t('guideLink')} &rsaquo;</a></div>
   <div class="credit">${t('credit')}</div>`;
 }
@@ -805,7 +907,7 @@ function viewSetup(){
   <details class="adv"><summary>${t('advanced')} · ${t('debtAdv')}</summary><div class="card"><h2>${t('owesome')}</h2>
     <div class="set"><span>${t('who')}</span><input value="${esc(S.debt.name)}" placeholder="${t('whoPh')}" onchange="S.debt.name=this.value.trim();save()"></div>
     <div class="set"><span>${t('howmuch')}</span><input type="number" inputmode="decimal" value="${S.debt.owed||''}" onchange="S.debt.owed=r2(+this.value||0);save()"></div></div></details>
-  ${first?`<button class="btn" onclick="S.setupDone=true;save();tab='plan';editPlan=true;render();toast(t('setplan'))">${t('start')}</button>`:`
+  ${first?`<button class="btn" onclick="S.setupDone=true;save();tab='drive';render();scrollTo(0,0);toast(t('w_ready'))">${t('start')}</button>`:`
   <div class="card"><h2>${t('shareT')}</h2><button class="btn" onclick="shareApp()">${t('shareBtn')}</button><div class="hint">${t('installTxt')}</div><a class="glink" href="guide.html">${t('guideLink')} &rsaquo;</a></div>
   <div class="card"><h2>${t('backup')}</h2><button class="btn ghost" onclick="exportData()">${t('savebk')}</button>
     <button class="btn ghost" style="margin-top:8px" onclick="exportCSV()">${t('csvB')}</button>
@@ -817,7 +919,7 @@ function viewSetup(){
 function exportData(){ S.lastBackup=todayKey(); save(); shareFile('onthegogo-backup-'+todayKey()+'.json',new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),'application/json'); }
 function importData(input){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.piles) throw 0; if(confirm(t('replaceQ'))){ S=Object.assign(structuredClone(DEFAULTS),d); ['piles','sources','goals','goalLog','income','out','off','shifts'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=structuredClone(DEFAULTS[k]); }); if(!S.piles.length) S.piles=structuredClone(DEFAULTS.piles); if(!Array.isArray(S.dayTargets)||S.dayTargets.length!==7) S.dayTargets=DEFAULTS.dayTargets.slice(); if(!S.debt||typeof S.debt!=='object') S.debt={name:'',owed:0}; S.car=Object.assign({mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.76},S.car||{}); S.plan=S.plan||{}; S.checks=S.checks||{}; editing=null; outTag=null; src=null; S.v=Math.min(S.v||2,S.v>=3?S.v:2); migrate(); save(); render(); } }catch(e){ alert(t('notbk')); } }; r.readAsText(f); }
 
-const KEEP=['odoIn','ocPay','ocMi','psDate','psStart','psEnd','psHrs','oilIn','inAmt','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
+const KEEP=['payIn','psPay','esDate','esStart','esEnd','esHrs','esPay','odoIn','ocPay','ocMi','psDate','psStart','psEnd','psHrs','oilIn','inAmt','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
 function grab(){ const m={}; KEEP.forEach(id=>{ const e=document.getElementById(id); if(e) m[id]=e.type==='checkbox'?e.checked:e.value; }); document.querySelectorAll('[id^="g_"]').forEach(e=>m[e.id]=e.value); return m; }
 function restore(m){ for(const id in m){ const e=document.getElementById(id); if(!e) continue; if(e.type==='checkbox') e.checked=m[id]; else if(m[id]!=='') e.value=m[id]; } }
 function render(){
