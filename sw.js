@@ -1,6 +1,6 @@
 // OnTheGoGo offline cache. Network first so updates always win; cache is only the fallback.
-const C='otgg-v6';
-const FILES=['./','index.html','guide.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='otgg-v7';
+const FILES=['./','index.html','guide.html','manifest.json','icon-180.png','icon-192.png','icon-512.png','hero.jpg'];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).catch(()=>{})); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('otgg-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener('fetch',e=>{

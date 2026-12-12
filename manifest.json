@@ -4,8 +4,8 @@
   "description": "The free app for gig drivers. Know what you really made.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f2f6fb",
-  "theme_color": "#58cc02",
+  "background_color": "#060b18",
+  "theme_color": "#060b18",
   "icons": [
     {
       "src": "icon-192.png",

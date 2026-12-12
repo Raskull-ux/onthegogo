@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OnTheGoGo">
-<meta name="theme-color" content="#f2f6fb">
+<meta name="theme-color" content="#060b18">
 <meta name="description" content="OnTheGoGo: the free app for gig drivers. Shifts, miles, real profit after gas, and is-this-order-worth-it.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="OnTheGoGo: know what you really made">
@@ -19,12 +19,12 @@
 <link rel="manifest" href="manifest.json">
 <title>OnTheGoGo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2f6fb;--card:#fff;--card2:#eef3f9;--line:#dde5ef;--text:#1e2b4a;--muted:#7b88a1;--green:#58cc02;--green-d:#46a302;--green2:#3a9e00;--amber:#ff9600;--amber-d:#d97c00;--blue:#1cb0f6;--blue-d:#1899d6;--purple:#a560f0;--gold:#ffc800;--bf:#fff;--red:#ff9600}
 body.dark{--bg:#131f24;--card:#1f2c33;--card2:#26363e;--line:#33464f;--text:#eaf2f6;--muted:#8fa5b0;--green2:#7ddc3a;--bf:#26363e;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--text);font-family:'Nunito',ui-rounded,'SF Pro Rounded',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;font-weight:700}
+html,body{background:var(--bg);color:var(--text);font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;font-weight:700}
 body{padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 98px);max-width:520px;margin:0 auto}
 h1{font-size:26px;font-weight:900}
 h2{font-size:16px;font-weight:900;color:var(--text);margin-bottom:12px}
@@ -175,6 +175,80 @@ nav button span{white-space:nowrap}
 .qtax{margin-top:12px;background:var(--card2);border-radius:14px;padding:10px 12px}
 .qtax b{display:block;font-size:14px}.qtax>span{display:block;font-size:13px;color:var(--muted);margin-top:3px;font-weight:700}
 @media (max-width:370px){ nav button{font-size:10px} nav button i{font-size:20px} }
+
+/* ===== OnTheGoGo night theme (v4 Founding Driver look: navy sky, gold route, orange pin, teal) ===== */
+:root,body.dark{--bg:#060b18;--card:rgba(15,25,50,.78);--card2:rgba(28,42,78,.72);--line:rgba(150,180,240,.16);--text:#eef3ff;--muted:#8d9cc2;
+  --green:#f2bd4b;--green-d:#b98419;--green2:#5fe0cf;--amber:#ff8a1f;--amber-d:#ffa04a;--blue:#3dd1c1;--blue-d:#5fe0cf;--purple:#b79bff;--gold:#ffd36b;--bf:rgba(28,42,78,.72);--red:#ff8a1f;color-scheme:dark}
+html{background:#060b18}
+body{background:
+  radial-gradient(1.5px 1.5px at 12% 8%,rgba(255,255,255,.75),transparent 60%),
+  radial-gradient(1px 1px at 78% 14%,rgba(255,255,255,.6),transparent 60%),
+  radial-gradient(1.5px 1.5px at 46% 28%,rgba(255,236,170,.7),transparent 60%),
+  radial-gradient(1px 1px at 88% 42%,rgba(255,255,255,.5),transparent 60%),
+  radial-gradient(1px 1px at 24% 52%,rgba(255,255,255,.45),transparent 60%),
+  radial-gradient(1.5px 1.5px at 64% 66%,rgba(120,240,225,.55),transparent 60%),
+  radial-gradient(1px 1px at 8% 78%,rgba(255,255,255,.4),transparent 60%),
+  radial-gradient(1px 1px at 92% 86%,rgba(255,236,170,.5),transparent 60%),
+  radial-gradient(120% 60% at 50% 0%,#13224a 0%,transparent 70%),
+  radial-gradient(90% 50% at 80% 100%,rgba(30,90,95,.35) 0%,transparent 70%),
+  linear-gradient(180deg,#0a1430 0%,#060b18 55%,#050913 100%);background-attachment:fixed;background-color:#060b18}
+h1{color:#fff;letter-spacing:-.3px}
+h2{color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-bottom:3px solid rgba(0,0,0,.35);box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.btn{background:linear-gradient(180deg,#ffd977 0%,#f2bd4b 55%,#e0a52f 100%);color:#2a1c00;border-bottom:4px solid #9d6d12;box-shadow:0 0 18px rgba(242,189,75,.28)}
+.btn.ghost,.btn.red{background:rgba(28,42,78,.55);color:var(--text);border:1px solid var(--line);border-bottom:3px solid rgba(0,0,0,.35);box-shadow:none}
+.btn.red{color:var(--amber-d)}
+.chip{background:rgba(28,42,78,.55);border:1px solid var(--line);border-bottom:3px solid rgba(0,0,0,.3);color:var(--muted)}
+.chip.on,.langsw button.on{background:linear-gradient(180deg,#6ff0de,#2fbcae);border-color:#2fbcae;color:#03201c}
+.langsw button{background:rgba(28,42,78,.55);border:1px solid var(--line);border-bottom:3px solid rgba(0,0,0,.3)}
+input,select{background:rgba(8,15,34,.7);border:1px solid var(--line);color:#fff}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,189,75,.18)}
+.bar{background:rgba(8,15,34,.7);border:1px solid var(--line)}
+.bar>div{background:linear-gradient(90deg,#c98a1c,#ffd36b 70%,#fff1b8);box-shadow:0 0 12px rgba(255,211,107,.45)}
+.bar.over>div{background:linear-gradient(90deg,#2fbcae,#6ff0de)}
+.mini>div{background:linear-gradient(90deg,#2fbcae,#6ff0de)}
+.day .fill{background:linear-gradient(180deg,#ffd36b,#c98a1c)}
+.day .tgt{border-top-color:var(--blue)}
+nav{background:rgba(7,13,30,.86);border-top:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav button.on{background:rgba(242,189,75,.12);color:var(--gold)}
+.toast{background:#f2bd4b;color:#2a1c00;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.undo{background:#0a1430;color:var(--gold);border-bottom-color:#000}
+.b-amber{background:rgba(255,138,31,.12);border:1px solid rgba(255,138,31,.45);color:#ffb26b}
+.b-blue{background:rgba(61,209,193,.12);border:1px solid rgba(61,209,193,.45);color:#7ff0e0}
+.verdict.go{background:rgba(61,209,193,.12);border-color:#3dd1c1;color:#7ff0e0}
+.verdict.mid{background:rgba(242,189,75,.12);border-color:#f2bd4b;color:#ffd36b}
+.verdict.no{background:rgba(255,138,31,.10);border-color:#ff8a1f;color:#ffa04a}
+.pill{background:var(--card);border:1px solid var(--line);border-bottom:3px solid rgba(0,0,0,.3)}
+.xpbar{background:rgba(8,15,34,.7)}
+.xpbar>div{background:linear-gradient(90deg,#c98a1c,#ffd36b)}
+.qxp{color:var(--gold)}
+.blk{border:1px solid var(--line);border-bottom:3px solid rgba(0,0,0,.3)}
+.blk.done{background:rgba(61,209,193,.10);border-color:#3dd1c1}
+.blk.done .box,.quest.ok .qbox{background:#3dd1c1;border-color:#2fbcae;color:#03201c}
+.blk.key .what{color:var(--gold)}
+.bdg{background:rgba(28,42,78,.55);border:1px solid var(--line)}
+.qbtn{background:rgba(28,42,78,.55);border:1px solid var(--line);border-bottom:3px solid rgba(0,0,0,.3);color:var(--gold)}
+.tplbtn,.iconbtn{background:rgba(28,42,78,.55);border-color:var(--line)}
+.tazbox,body.dark .tazbox{background:linear-gradient(160deg,#16305e,#0f4a4a)}
+.buddy,body.dark .buddy{color:#eef3ff}
+.bubble{background:rgba(28,42,78,.8)}
+.bubble::before{border-right-color:rgba(28,42,78,.8)}
+.sheet{background:rgba(2,5,14,.62)}
+.sin{background:linear-gradient(180deg,#111d3c,#0a1430);border-top:1px solid rgba(242,189,75,.35)}
+.ii{color:var(--gold)}
+.glink{color:var(--blue-d)}
+.sic,.qtax,.stats div{background:rgba(28,42,78,.6)}
+.green{color:#5fe0cf}
+#boot{background:radial-gradient(120% 70% at 50% 10%,#16295a,#060b18 70%)}
+#boot .buddy{color:#eef3ff}
+.splash .logo b,.gold{color:#f2bd4b}
+.hero{position:relative;height:118px;border-radius:20px;margin:0 0 14px;background:#0a1430 url(hero.jpg) center/cover no-repeat;border:1px solid rgba(242,189,75,.25);box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 24px rgba(242,189,75,.12);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,11,24,.0) 40%,rgba(6,11,24,.15)),linear-gradient(0deg,rgba(6,11,24,.35),transparent 50%)}
+.hero.big{height:150px}
+.brand{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.brand b{color:#f2bd4b;font-weight:800}
+.brandsub{color:#7ff0e0;font-weight:600;font-size:14px;margin:4px 0 12px}
+.splash .tag2{color:#7ff0e0}
 </style>
 </head>
 <body>
@@ -687,7 +761,7 @@ function viewDrive(){
   const hist = done.length ? `<div class="card"><h2>${t('d_hist')}</h2>${list.map(x => shEdit === x.id ? shiftEditor(x) : `<div class="entry tap" id="sh_${x.id}" onclick="openShift('${x.id}')"><span>${nice(x.date)}</span><span class="muted">${fmtMi(shMiles(x))} mi${shHours(x) ? ' · ' + fmtHr(shHours(x)) + ' h' : ''}${shPay(x) ? ' · <span class="green">' + $(shPay(x)) + '</span>' : ''} ›</span></div>`).join('')}
     ${done.length > 8 ? `<button class="btn ghost small" style="width:100%;margin-top:8px" onclick="shAll=!shAll;render()">${shAll ? t('d_showLess') : t('d_showAll', done.length)}</button>` : ''}
     <div class="hint">${t('d_histHint')}</div></div>` : '';
-  return `<div class="top"><h1>${t('drive')}</h1></div>${shiftCard}${checker}${week}${car}${tax}${fund}${hist}<div class="credit">${t('credit')}</div>`;
+  return `<div class="top"><h1>${t('drive')}</h1></div><div class="hero"></div>${shiftCard}${checker}${week}${car}${tax}${fund}${hist}<div class="credit">${t('credit')}</div>`;
 }
 /* ---------- tap anything: info sheets for Today, Totals and Log ---------- */
 Object.assign(T.en,{
@@ -891,7 +965,7 @@ function buddyCard(earned, target, n){
 const BUILD_ID = 'BUILD 7 · DEC 3';
 function boot(){
   if(S.bootDone && !S.bootAlways) return; try{ if(sessionStorage.getItem('booted')) return; sessionStorage.setItem('booted','1'); }catch(e){} S.bootDone=true; save();
-  const el=document.createElement('div'); el.id='boot'; el.innerHTML=`<div class="splash">${buddySVG(92,'hype')}<div class="logo">OnTheGoGo</div><div class="tag2">${t('tagline')}</div></div>`; document.body.appendChild(el);
+  const el=document.createElement('div'); el.id='boot'; el.innerHTML=`<div class="splash"><div class="hero big" style="width:min(86vw,420px);margin:0 auto 18px"></div><div class="logo">OnTheGo<b>Go</b></div><div class="tag2">${t('tagline')}</div></div>`; document.body.appendChild(el);
   setTimeout(()=>{ el.classList.add('off'); setTimeout(()=>el.remove(),450); },1400);
 }
 
@@ -910,6 +984,7 @@ function viewToday(calc){
   const pct=target?Math.min(100,day.earned/target*100):(day.earned>0?100:0);
   const inToday=S.income.filter(e=>e.date===k), s0=src||S.sources[0], st=streak();
   return `
+  <div class="hero"></div>
   ${hud(k,st)}
     ${(S.income.length+S.out.length>=10 && (!S.lastBackup || daysBetween(S.lastBackup,k)>=14))?`<div class="banner b-amber"><span>${t('bkNudge')}</span><button class="btn small ghost" onclick="tab='setup';render();scrollTo(0,0)">${t('bkGo')}</button></div>`:''}
   ${activeShift()?`<div class="banner b-blue" onclick="tab='drive';render();scrollTo(0,0)"><span>${t('d_onBanner')}</span><span>›</span></div>`:''}
@@ -993,7 +1068,7 @@ function wzSet(k,v){ const n=parseFloat(v); if(n>0) wz[k]=n; }
 function wzGo(){ wzInit(); applyTpl('gig'); S.sources=[...(wz.apps.length?wz.apps:['DoorDash']), S.lang==='es'?'Otro':'Other']; src=null; shiftApps=null;
   Object.assign(S.car,{mpg:wz.mpg,gas:wz.gas,rate:wz.rate,homeRate:wz.homeRate}); save(); render(); scrollTo(0,0); }
 function viewPicker(){ wzInit();
-  return `<div class="top"><h1>OnTheGoGo</h1></div>${langSwitch()}
+  return `<div class="brand" style="margin-top:4px">OnTheGo<b>Go</b></div><div class="brandsub">${t('tagline')}</div><div class="hero big"></div>${langSwitch()}
   <div class="card" style="display:flex;gap:14px;align-items:center"><div>${buddySVG(52,'hype')}</div><p style="line-height:1.5">${t('intro')}</p></div>
   <div class="card"><h2>${t('w_apps')}</h2>
     <div class="chips" style="margin-top:0">${WZ_APPS.map((x,i)=>`<span class="chip wzchip ${wz.apps.includes(x)?'on':''}" data-i="${i}" onclick="wzApp(${i})">${esc(x)}</span>`).join('')}</div>

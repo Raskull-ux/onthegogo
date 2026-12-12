@@ -52,3 +52,6 @@ A free, no-account money app. Every dollar earned is split into "piles" (rent, g
 - Money settings at the top of the driver module: `FUND = {link, raised, goal}` (GPS Fund card, hidden while link is empty) and `SHOP = {tag}` (Amazon Associates ID; empty = plain links, no disclosure). Shop items live in `SHOP_CATS` (EN/ES). Use Amazon search links only, never made-up product URLs.
 - Tax dates live in `TAX_DUE`; add the next year's dates before Jan 2028.
 - Next: Miles tab (odometer log, deduction estimate, CSV export, Stride CSV import), GPS Fund meter. Owner approves the plan before it's built.
+
+## Look (approved Dec 12)
+- Night theme from the v4 Founding Driver card: navy starry sky, gold (#f2bd4b) primary, teal (#3dd1c1) selections/positive, orange (#ff8a1f) pin and warnings. No bright green, no red. Font Poppins. Theme block is at the end of the CSS (`OnTheGoGo night theme`). hero.jpg is the approved card art without text.
