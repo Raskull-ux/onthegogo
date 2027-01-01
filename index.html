@@ -260,13 +260,13 @@ nav button.on{background:rgba(242,189,75,.12);color:var(--gold)}
 /* OnTheGoGo: the free app for gig drivers. Free. Everything stays on this phone. */
 const KEY = 'otgg1';
 const DEFAULTS = {
-  v:4, setupDone:false, picked:false, lang:'en', name:'', mode:'daily', taxOn:false, state:'',
+  v:5, setupDone:false, picked:false, lang:'en', name:'', mode:'daily', taxOn:false, state:'',
   sources:['DoorDash','Uber Eats','Spark','Other'],
   piles:[{id:'p1',name:'Rent or mortgage',monthly:900},{id:'p2',name:'Gas',monthly:400},{id:'p3',name:'Phone and bills',monthly:250},{id:'p4',name:'Food',monthly:300},{id:'yours',name:'Spending money',monthly:0}],
   bonusFirst:0, debt:{name:'',owed:0}, goals:[], goalLog:[],
   dayTargets:[100,100,100,100,100,100,0], tags:null,
   plan:{}, checks:{}, income:[], out:[], off:[], startDate:null, lastBackup:null, fx:'light', bootDone:false, bootAlways:false, taxPct:0,
-  shifts:[], car:{mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.76}
+  shifts:[], tipYr:{}, car:{mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.765}
 };
 let S = load();
 if(S.v < 2){ S.v = 2; S.picked = S.setupDone; S.goals = S.goals||[]; S.goalLog = S.goalLog||[]; save(); }
@@ -274,7 +274,8 @@ function migrate(){ if(S.v < 3){ S.v = 3; S.bonusFirst = 0; S.mode = (S.dayTarge
   S.piles.forEach(p=>{ if(p.monthly==null) p.monthly = Math.round((p.daily||0)*30.4); });
   const l = S.piles[S.piles.length-1]; if(l){ l.monthly = 0; if(/^(yours|tuyo)$/i.test(l.name)) l.name = S.lang==='es' ? 'Para gastar' : 'Spending money'; }
   S.taxOn = S.taxPct > 0; save(); }
-  if(S.v < 4){ S.v = 4; S.shifts = Array.isArray(S.shifts) ? S.shifts : []; S.car = Object.assign({mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.76}, S.car||{}); save(); } }
+  if(S.v < 4){ S.v = 4; S.shifts = Array.isArray(S.shifts) ? S.shifts : []; S.car = Object.assign({mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.765}, S.car||{}); save(); }
+  if(S.v < 5){ S.v = 5; S.tipYr = (S.tipYr && typeof S.tipYr === 'object') ? S.tipYr : {}; if(S.car && +S.car.irs === 0.76) S.car.irs = 0.765; save(); } }
 migrate();
 let tab = S.setupDone ? 'today' : 'setup', src = null, planDow = 0, editPlan = false;
 function load(){ try{ const r = localStorage.getItem(KEY); if(r) return Object.assign(structuredClone(DEFAULTS), JSON.parse(r)); }catch(e){} return structuredClone(DEFAULTS); }
@@ -550,7 +551,7 @@ Object.assign(T.en,{
   d_tax:'🧮 Tax corner', d_yrMi:'{0} business miles in {1}', d_ded:'About {0} in deductions', d_dedHint:'Tap the number to see how it adds up. Not tax advice.',
   d_csv:'Save mileage log (CSV)', d_fund:'🛰️ GPS Fund', d_fundOf:'{0} of {1}', d_fundTxt:'Help fund automatic GPS mileage tracking. Every dollar goes to the Apple and Google fees. When it hits the goal, it gets paid and the receipt gets posted.', d_chip:'Chip in $1+',
   d_hist:'Shifts', d_histHint:'Tap a shift to see it or fix it.', d_showAll:'Show all {0} shifts', d_showLess:'Show fewer', d_delQ:'Delete this shift?', d_deleted:'Shift deleted', d_savedSh:'Shift updated',
-  d_set:'Car settings', d_mpg:'Miles per gallon', d_gas:'Gas price $', d_oilEvery:'Oil change every (mi)', d_rate:'Your line $/mile', d_homeRate:'Heading home $/mile', d_irs:'IRS rate after 2026 $/mi',
+  d_set:'Car settings', d_mpg:'Miles per gallon', d_gas:'Gas price $', d_oilEvery:'Oil change every (mi)', d_rate:'Your line $/mile', d_homeRate:'Heading home $/mile', d_irs:'IRS rate after 2027 $/mi',
   d_setHint:'Your line is the lowest pay per mile you take. Heading home can be lower because those miles bring you home anyway.',
   e_title:'Shift on {0}', e_date:'Date', e_start:'Start odometer', e_end:'End odometer', e_made:'Made $', e_apps:'Apps',
   e_sum:'{0} mi · {1} h · {2}/mi', e_ded:'Deduction estimate {0}', e_noPay:'No pay logged',
@@ -583,7 +584,7 @@ Object.assign(T.es,{
   d_tax:'🧮 Impuestos', d_yrMi:'{0} millas de trabajo en {1}', d_ded:'Unos {0} en deducciones', d_dedHint:'Toca el número para ver cómo se suma. No es consejo de impuestos.',
   d_csv:'Guardar registro de millas (CSV)', d_fund:'🛰️ Fondo GPS', d_fundOf:'{0} de {1}', d_fundTxt:'Ayuda a pagar el rastreo automático de millas por GPS. Cada dólar va a las cuotas de Apple y Google. Cuando llegue a la meta, se paga y se publica el recibo.', d_chip:'Apoya con $1+',
   d_hist:'Turnos', d_histHint:'Toca un turno para verlo o corregirlo.', d_showAll:'Ver los {0} turnos', d_showLess:'Ver menos', d_delQ:'¿Borrar este turno?', d_deleted:'Turno borrado', d_savedSh:'Turno actualizado',
-  d_set:'Ajustes del carro', d_mpg:'Millas por galón', d_gas:'Precio de gasolina $', d_oilEvery:'Cambio de aceite cada (mi)', d_rate:'Tu mínimo $/milla', d_homeRate:'Para casa $/milla', d_irs:'Tarifa IRS después de 2026 $/mi',
+  d_set:'Ajustes del carro', d_mpg:'Millas por galón', d_gas:'Precio de gasolina $', d_oilEvery:'Cambio de aceite cada (mi)', d_rate:'Tu mínimo $/milla', d_homeRate:'Para casa $/milla', d_irs:'Tarifa IRS después de 2027 $/mi',
   d_setHint:'Tu mínimo es lo menos que aceptas por milla. Para casa puede ser menos porque esas millas te llevan a casa de todas formas.',
   e_title:'Turno del {0}', e_date:'Fecha', e_start:'Odómetro inicial', e_end:'Odómetro final', e_made:'Ganado $', e_apps:'Apps',
   e_sum:'{0} mi · {1} h · {2}/mi', e_ded:'Deducción estimada {0}', e_noPay:'Sin pago registrado',
@@ -598,16 +599,25 @@ Object.assign(T.es,{
   i_oil:'Cambio de aceite', i_oilB:'Último cambio en {0} mi. Cada {1} mi. Tu carro está en unas {2} mi según tu último turno.', i_fund:'Fondo GPS', i_fundB:'Recaudado {0} de {1}. El dinero paga las cuotas de desarrollador de Apple ($99 al año) y Google ($25) para que OnTheGoGo pueda contar millas por GPS en segundo plano.',
   w_apps:'¿Para qué apps manejas?', w_appsHint:'Toca todas las que uses. Puedes cambiarlas después.', w_car:'Tu carro', w_carHint:'Se usa para calcular tu ganancia real después de gasolina.', w_line:'Tu mínimo por orden', w_go:'¡Vamos!', w_ready:'Listo. Empieza un turno cuando te conectes.'
 });
-const CAR0 = { mpg:30, gas:3.25, oilEvery:5000, lastOil:0, rate:1.5, homeRate:1, irs:0.76 };
+const CAR0 = { mpg:30, gas:3.25, oilEvery:5000, lastOil:0, rate:1.5, homeRate:1, irs:0.765 };
 let shiftApps = null, ocHome = false, shEdit = null, shAll = false, carOpen = false;
 const activeShift = () => S.shifts.find(x => x.e == null);
 const shMiles = x => (x.e != null && x.e >= x.s) ? x.e - x.s : 0;
 const shHours = x => x.hrs != null ? +x.hrs : (x.t0 && x.t1 ? (x.t1 - x.t0) / 3.6e6 : 0);
 const shPay = x => { const e = x.inc && S.income.find(i => i.id === x.inc); return e ? e.amount : 0; };
+const shTip = x => +x.tips || 0;
+const shiftTips = yr => r2(S.shifts.filter(x => x.e != null && x.date.startsWith(yr)).reduce((a, x) => a + shTip(x), 0));
+const yearTips = yr => (S.tipYr && +S.tipYr[yr] > 0) ? +S.tipYr[yr] : shiftTips(yr);
+let taxYr = null;
+function taxYear(k = todayKey()){ const y = k.slice(0, 4), p = String(y - 1); if(taxYr) return taxYr;
+  return k.slice(5) <= '04-15' && (yearTips(p) > 0 || S.shifts.some(x => x.e != null && x.date.startsWith(p))) ? p : y; }
+function tipsOK(tip, pay){ if(tip > pay){ toast(t('tp_over')); return false; } return true; }
+function setYearTips(){ const y = taxYear(), v = prompt(t('tp_ask', y), yearTips(y) || ''); if(v === null) return; const n = parseFloat(String(v).replace(/[$,]/g, ''));
+  S.tipYr = S.tipYr || {}; if(n > 0) S.tipYr[y] = r2(n); else delete S.tipYr[y]; save(); render(); toast(t('saved')); }
 const fmtMi = n => Math.round(n).toLocaleString('en-US');
 const fmtHr = h => (Math.round(h * 10) / 10).toLocaleString('en-US');
 const clock = ms => new Date(ms).toLocaleTimeString(S.lang === 'es' ? 'es-US' : 'en-US', { hour:'numeric', minute:'2-digit' });
-function irsRate(k){ if(k >= '2026-07-01' && k <= '2026-12-31') return 0.76; if(k >= '2026-01-01' && k < '2026-07-01') return 0.725; if(k.startsWith('2025')) return 0.70; return +S.car.irs || 0.76; }
+function irsRate(k){ if(k.startsWith('2027')) return 0.765; if(k >= '2026-07-01' && k <= '2026-12-31') return 0.76; if(k >= '2026-01-01' && k < '2026-07-01') return 0.725; if(k.startsWith('2025')) return 0.70; return +S.car.irs || 0.765; }
 function latestOdo(){ let m = +S.car.lastOil || 0; S.shifts.forEach(x => { m = Math.max(m, x.e != null ? x.e : x.s); }); return m; }
 function numIn(id){ const v = parseFloat(String((document.getElementById(id) || {}).value || '').replace(/,/g, '')); return v > 0 ? v : 0; }
 function odoVal(id){ const v = numIn(id); return v ? Math.round(v * 10) / 10 : 0; }
@@ -623,7 +633,9 @@ function info(k){ const w = weekDrive();
   if(k === 'earned') return sheet(t('i_earned'), t('i_earnedB'), [[t('i_openLog'), "tab='history';render();scrollTo(0,0)"]]);
   if(k === 'gas'){ const gal = S.car.mpg > 0 ? w.miles / S.car.mpg : 0; return sheet(t('i_gas'), t('i_gasB', fmtMi(w.miles), S.car.mpg, fmtHr(gal), $(S.car.gas), $(w.gas)), [[t('i_openCar'), 'openCar()']]); }
   if(k === 'real') return sheet(t('i_real'), t('i_realB'));
-  if(k === 'ded'){ const yr = todayKey().slice(0, 4); let a = 0, b = 0, o = 0, tot = 0; S.shifts.filter(x => x.e != null && x.date.startsWith(yr)).forEach(x => { const m = shMiles(x), r = irsRate(x.date); tot += m * r; if(r === 0.725) a += m; else if(r === 0.76 && x.date.startsWith('2026')) b += m; else o += m; });
+  if(k === 'tips'){ const y = taxYear(), n = yearTips(y); return sheet(t('tp_t', y), t('tp_b', $(n), $(Math.min(n, 25000))), [[t('tp_type'), 'setYearTips()']]); }
+  if(k === 'ded'){ const yr = taxYear(); let a = 0, b = 0, o = 0, tot = 0; S.shifts.filter(x => x.e != null && x.date.startsWith(yr)).forEach(x => { const m = shMiles(x), r = irsRate(x.date); tot += m * r; if(r === 0.725) a += m; else if(r === 0.76 && x.date.startsWith('2026')) b += m; else o += m; });
+    if(yr !== '2026') return sheet(t('i_ded'), t('i_dedY', fmtMi(o + b + a), r2(irsRate(yr + '-01-01') * 1000) / 10, $(tot)));
     return sheet(t('i_ded'), t('i_dedB', fmtMi(a), fmtMi(b), o ? t('i_dedOther', fmtMi(o)) : '', $(tot))); }
   if(k === 'verdict') return sheet(t('i_verdict'), t('i_verdictB', $(S.car.rate), $(S.car.homeRate)), [[t('i_openCar'), 'openCar()']]);
   if(k === 'oil') return sheet(t('i_oil'), t('i_oilB', fmtMi(S.car.lastOil), fmtMi(S.car.oilEvery), fmtMi(latestOdo())), [[t('d_oilDone'), 'oilDone()'], [t('i_openCar'), 'openCar()']]);
@@ -640,23 +652,23 @@ function linkPay(x, amt){ amt = r2(amt || 0); const e = x.inc && S.income.find(i
   else if(e){ S.income = S.income.filter(i => i !== e); x.inc = null; } }
 function endShift(){ const a = activeShift(); if(!a) return; const e = odoVal('odoIn'); if(!e) return toast(t('d_needOdo'));
   if(e < a.s) return toast(t('d_badEnd', fmtMi(a.s))); if(e - a.s > 800 && !confirm(t('d_bigQ', fmtMi(e - a.s)))) return;
-  const pay = numIn('payIn'); if(!pay && !confirm(t('d_noPayQ'))) return;
-  a.e = e; a.t1 = Date.now(); const hrs = (a.t1 - a.t0) / 3.6e6;
+  const pay = numIn('payIn'); const tip = numIn('tipIn'); if(!tipsOK(tip, pay)) return; if(!pay && !confirm(t('d_noPayQ'))) return;
+  a.tips = tip ? r2(tip) : 0; a.e = e; a.t1 = Date.now(); const hrs = (a.t1 - a.t0) / 3.6e6;
   if(hrs > 14){ const h = parseFloat(prompt(t('d_longQ', fmtHr(hrs)), '')); if(h > 0 && h < hrs) a.hrs = Math.round(h * 100) / 100; }
-  linkPay(a, pay); ['odoIn','payIn'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  linkPay(a, pay); ['odoIn','payIn','tipIn'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
   save(); burst(pay ? ['🚗','💰','🪙','⭐'] : ['🚗','💨','⭐'], pay ? 16 : 10); toast(t('d_ended', fmtMi(e - a.s))); render(); }
 function cancelShift(){ const a = activeShift(); if(!a || !confirm(t('d_cancelQ'))) return; S.shifts = S.shifts.filter(x => x !== a); save(); render(); }
 function fixStart(){ const a = activeShift(); if(!a) return; const v = parseFloat(String(prompt(t('d_editStartQ'), a.s) || '').replace(/,/g, '')); if(!(v > 0)) return; a.s = Math.round(v * 10) / 10; save(); toast(t('saved')); render(); }
 function addPastShift(){ const d = (document.getElementById('psDate') || {}).value || todayKey(); if(!dateOK(d)) return toast(t('badDate'));
   const s = odoVal('psStart'), e = odoVal('psEnd'); if(!s || !e) return toast(t('d_needOdo')); if(e < s) return toast(t('d_badEnd', fmtMi(s)));
-  if(e - s > 800 && !confirm(t('d_bigQ', fmtMi(e - s)))) return; const h = numIn('psHrs');
-  const x = { id:uid(), date:d, s, e, t0:null, t1:null, hrs:h ? Math.round(h * 100) / 100 : null, apps:[S.sources[0]], inc:null }; S.shifts.push(x); linkPay(x, numIn('psPay'));
-  ['psStart','psEnd','psHrs','psPay'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); save(); toast(t('d_ended', fmtMi(e - s))); render(); }
+  if(e - s > 800 && !confirm(t('d_bigQ', fmtMi(e - s)))) return; const h = numIn('psHrs'); const tip = numIn('psTip'); if(!tipsOK(tip, numIn('psPay'))) return;
+  const x = { id:uid(), date:d, s, e, t0:null, t1:null, hrs:h ? Math.round(h * 100) / 100 : null, apps:[S.sources[0]], tips:tip ? r2(tip) : 0, inc:null }; S.shifts.push(x); linkPay(x, numIn('psPay'));
+  ['psStart','psEnd','psHrs','psPay','psTip'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; }); save(); toast(t('d_ended', fmtMi(e - s))); render(); }
 function openShift(id){ shEdit = shEdit === id ? null : id; render(); const el = document.getElementById('sh_' + id); if(el) el.scrollIntoView({ block:'center' }); }
 function saveShift(){ const x = S.shifts.find(y => y.id === shEdit); if(!x) return; const d = document.getElementById('esDate').value || x.date; if(!dateOK(d)) return toast(t('badDate'));
   const s = odoVal('esStart'), e = odoVal('esEnd'); if(!s || !e) return toast(t('d_needOdo')); if(e < s) return toast(t('d_badEnd', fmtMi(s)));
-  if(e - s > 800 && !confirm(t('d_bigQ', fmtMi(e - s)))) return; const h = numIn('esHrs');
-  x.date = d; x.s = s; x.e = e; x.hrs = h ? Math.round(h * 100) / 100 : null;
+  if(e - s > 800 && !confirm(t('d_bigQ', fmtMi(e - s)))) return; const h = numIn('esHrs'); const tip = numIn('esTip'); if(!tipsOK(tip, numIn('esPay'))) return;
+  x.tips = tip ? r2(tip) : 0; x.date = d; x.s = s; x.e = e; x.hrs = h ? Math.round(h * 100) / 100 : null;
   linkPay(x, numIn('esPay')); shEdit = null; save(); toast(t('d_savedSh')); render(); }
 function delShift(id){ if(!confirm(t('d_delQ'))) return; const i = S.shifts.findIndex(x => x.id === id); if(i < 0) return; const [gone] = S.shifts.splice(i, 1);
   const inc = gone.inc && S.income.find(e => e.id === gone.inc), ii = inc ? S.income.indexOf(inc) : -1; if(inc) S.income.splice(ii, 1);
@@ -674,8 +686,8 @@ function setOil(){ const v = odoVal('oilIn'); if(!v) return toast(t('d_needOdo')
 function oilDone(){ const v = parseFloat(String(prompt(t('d_oilQ'), latestOdo() || '') || '').replace(/,/g, '')); if(!(v > 0)) return; S.car.lastOil = Math.round(v); save(); toast(t('d_oilSaved')); render(); }
 function exportMiles(){ const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const rows = S.shifts.filter(x => x.e != null).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0)
-    .map(x => [x.date, x.s, x.e, shMiles(x), fmtHr(shHours(x)), (x.apps || []).join(' / '), 'Gig delivery driving', shPay(x) || '', irsRate(x.date), r2(shMiles(x) * irsRate(x.date))]);
-  const csv = [['date','start_odometer','end_odometer','miles','hours','apps','purpose','earned','irs_rate','deduction_estimate'], ...rows].map(r => r.map(q).join(',')).join('\n');
+    .map(x => [x.date, x.s, x.e, shMiles(x), fmtHr(shHours(x)), (x.apps || []).join(' / '), 'Gig delivery driving', shPay(x) || '', shTip(x) || '', irsRate(x.date), r2(shMiles(x) * irsRate(x.date))]);
+  const csv = [['date','start_odometer','end_odometer','miles','hours','apps','purpose','earned','tips','irs_rate','deduction_estimate'], ...rows].map(r => r.map(q).join(',')).join('\n');
   shareFile('onthegogo-miles-' + todayKey() + '.csv', new Blob([csv], { type:'text/csv' }), 'text/csv'); }
 function weekDrive(){ const k = todayKey(), ws = weekStart(k), we = addDays(ws, 6);
   const sh = S.shifts.filter(x => x.e != null && x.date >= ws && x.date <= we);
@@ -690,10 +702,11 @@ function shiftEditor(x){ const m = shMiles(x), p = shPay(x), h = shHours(x);
     <div class="label">${t('e_date')}</div><input id="esDate" type="date" value="${x.date}">
     <div class="grid2" style="margin-top:8px"><div><div class="label" style="margin-top:0">${t('e_start')}</div><input id="esStart" type="number" inputmode="decimal" value="${x.s}"></div><div><div class="label" style="margin-top:0">${t('e_end')}</div><input id="esEnd" type="number" inputmode="decimal" value="${x.e}"></div></div>
     <div class="grid2" style="margin-top:8px"><div><div class="label" style="margin-top:0">${t('d_hours')}</div><input id="esHrs" type="number" inputmode="decimal" value="${h ? r2(h) : ''}"></div><div><div class="label" style="margin-top:0">${t('e_made')}</div><input id="esPay" type="number" inputmode="decimal" value="${p || ''}" placeholder="${t('e_noPay')}"></div></div>
+    <div class="label">${t('tp_in')}</div><input id="esTip" type="number" inputmode="decimal" value="${shTip(x) || ''}" placeholder="0.00">
     <div class="grid2" style="margin-top:10px"><button class="btn" onclick="saveShift()">${t('save')}</button><button class="btn ghost" onclick="openShift('${x.id}')">${t('cancel')}</button></div>
     <button class="btn red" style="margin-top:8px" onclick="delShift('${x.id}')">${t('delete')}</button></div>`; }
 function viewDrive(){
-  const a = activeShift(), k = todayKey(), w = weekDrive(), yr = k.slice(0, 4);
+  const a = activeShift(), k = todayKey(), w = weekDrive(), yr = taxYear();
   const yrSh = S.shifts.filter(x => x.e != null && x.date.startsWith(yr)), yrMi = yrSh.reduce((s, x) => s + shMiles(x), 0), ded = yrSh.reduce((s, x) => s + shMiles(x) * irsRate(x.date), 0);
   if(shiftApps) shiftApps = shiftApps.filter(x => S.sources.includes(x));
   if(!shiftApps || !shiftApps.length) shiftApps = S.sources.filter(x => !/^(other|otro)$/i.test(x)).slice(0, 1);
@@ -706,7 +719,9 @@ function viewDrive(){
     <input id="odoIn" type="number" inputmode="decimal" placeholder="${fmtMi(a.s)}">
     <div class="label">${t('d_made')}</div>
     <input id="payIn" type="number" inputmode="decimal" step="0.01" placeholder="0.00">
-    <div class="hint" style="margin-top:6px">${t('d_madeHint')}</div>
+    <div class="label">${t('tp_in')}</div>
+    <input id="tipIn" type="number" inputmode="decimal" step="0.01" placeholder="0.00">
+    <div class="hint" style="margin-top:6px">${t('d_madeHint')} ${t('tp_inHint')}</div>
     <button class="btn" style="margin-top:10px" onclick="endShift()">${t('d_end')}</button>
     <button class="btn ghost small" style="margin-top:8px;width:100%" onclick="cancelShift()">${t('d_cancel')}</button></div>` : `
   <div class="card"><h2>${t('d_shift')}</h2>
@@ -719,6 +734,7 @@ function viewDrive(){
       <input id="psDate" type="date" value="${k}">
       <div class="grid2" style="margin-top:8px"><input id="psStart" type="number" inputmode="decimal" placeholder="${t('e_start')}"><input id="psEnd" type="number" inputmode="decimal" placeholder="${t('e_end')}"></div>
       <div class="grid2" style="margin-top:8px"><input id="psHrs" type="number" inputmode="decimal" placeholder="${t('d_hours')}"><input id="psPay" type="number" inputmode="decimal" placeholder="${t('e_made')}"></div>
+      <input id="psTip" style="margin-top:8px" type="number" inputmode="decimal" placeholder="${t('tp_in')}">
       <button class="btn ghost" style="margin-top:8px" onclick="addPastShift()">${t('d_addShift')}</button></details></div>`;
   const checker = `
   <div class="card"><h2>${t('d_check')}</h2>
@@ -747,7 +763,9 @@ function viewDrive(){
       <div class="hint">${t('d_setHint')}</div></details></div>`;
   const tax = `
   <div class="card"><h2>${t('d_tax')}</h2>
+    <div class="langsw" id="taxYrSw" style="margin-bottom:10px">${[String(k.slice(0, 4) - 1), k.slice(0, 4)].map(y => `<button class="${y === yr ? 'on' : ''}" onclick="taxYr='${y}';render()">${y}</button>`).join('')}</div>
     <div class="tap" onclick="info('ded')"><div class="mid">${t('d_ded', $(ded))} <span class="ii">ⓘ</span></div><div class="muted" style="margin-top:4px">${t('d_yrMi', fmtMi(yrMi), yr)}</div></div>
+    <div class="pile tap" id="tipRow" onclick="info('tips')"><span class="name">${t('tp_row', yr)} <span class="ii">ⓘ</span></span><span class="amt">${$(yearTips(yr))}</span><span class="meta">${t('tp_meta')}</span></div>
     ${taxQuarterHtml()}
     <button class="btn ghost" style="margin-top:10px" onclick="exportMiles()">${t('d_csv')}</button>
     <div class="hint">${t('d_dedHint')}</div></div>`;
@@ -877,6 +895,10 @@ function viewShop(){ const es = S.lang === 'es', cat = SHOP_CATS[shopCat] || SHO
     <div class="hint">${t('sh_tap')}</div></div>
   <div class="hint" style="margin:0 2px">${SHOP.tag ? t('sh_disc') + ' ' : ''}${t('sh_note')}</div>
   <div class="credit">${t('credit')}</div>`; }
+Object.assign(T.en,{ tp_in:'How much of that was tips $ (optional)', tp_inHint:'Tips are for the No Tax on Tips total in your Tax corner.', tp_over:'Tips can\'t be more than what you made.', tp_row:'Tips in {0}', tp_meta:'For No Tax on Tips', tp_t:'No Tax on Tips, {0}', tp_type:'Type my total for the year', tp_ask:'Total tips for {0} (from your 1099 or app). Leave empty to use your shifts.',
+  tp_b:'Your tips: {0}. Most you could deduct: {1}. The federal limit is $25,000 a year, and it can\'t be more than your profit after expenses like miles. It gets smaller above $150,000 income ($300,000 married filing together).<br><br>It lowers federal income tax only. You still owe self-employment tax on tips, and some states still tax them.<br><br>The tips have to show on a 1099. Earned under $2,000 on DoorDash? You can ask for the form in the Dasher app: Earnings, View payout details, Tax Statement Preferences. Cash tips that are not on a 1099 don\'t count for this, but you still report them.<br><br>Use the tip number on your 1099 when you file. Not tax advice.', i_dedY:'{0} miles × {1}¢ = about {2}. This lowers the income you pay tax on. It is not money back. Not tax advice.' });
+Object.assign(T.es,{ tp_in:'Cuánto de eso fue propina $ (opcional)', tp_inHint:'Las propinas son para el total de No Tax on Tips en tu sección de impuestos.', tp_over:'Las propinas no pueden ser más de lo que ganaste.', tp_row:'Propinas en {0}', tp_meta:'Para No Tax on Tips', tp_t:'No Tax on Tips, {0}', tp_type:'Escribir mi total del año', tp_ask:'Total de propinas de {0} (de tu 1099 o de la app). Déjalo vacío para usar tus turnos.',
+  tp_b:'Tus propinas: {0}. Lo más que podrías deducir: {1}. El límite federal es $25,000 al año, y no puede ser más que tu ganancia después de gastos como las millas. Baja si ganas más de $150,000 ($300,000 casados que declaran juntos).<br><br>Solo baja el impuesto federal sobre ingresos. Todavía debes el impuesto de trabajo por cuenta propia sobre las propinas, y algunos estados todavía las cobran.<br><br>Las propinas tienen que aparecer en un 1099. ¿Ganaste menos de $2,000 en DoorDash? Puedes pedir el formulario en la app Dasher: Earnings, View payout details, Tax Statement Preferences. Las propinas en efectivo que no están en un 1099 no cuentan para esto, pero igual las tienes que reportar.<br><br>Usa el número de propinas de tu 1099 cuando declares. No es consejo de impuestos.', i_dedY:'{0} millas × {1}¢ = unos {2}. Esto baja el ingreso sobre el que pagas impuestos. No es dinero de vuelta. No es consejo de impuestos.' });
 /* quarterly estimated tax dates (IRS): 2026 Q4 due Jan 15 2027; 2027 due Apr 15, Jun 15, Sep 15, Jan 18 2028 */
 const TAX_DUE = ['2027-01-15','2027-04-15','2027-06-15','2027-09-15','2028-01-18'];
 Object.assign(T.en,{ q_next:'Next IRS estimated payment: {0} · in {1} days', q_set:'Taxes set aside so far: {0}', q_off:'Tax set-aside is off. Turn it on in Setup.', q_t:'Quarterly taxes', q_b:'Nobody takes taxes out of gig pay. If you expect to owe $1,000 or more for the year, the IRS expects estimated payments on these dates: {0}. Missing them can mean a penalty. Not tax advice; a tax preparer can tell you what you owe.', q_on:'Set up tax set-aside', q_past:'Update the app for next year\'s tax dates.' });
@@ -909,7 +931,7 @@ function updSum(){ const el=document.getElementById('sumHint'); if(!el) return; 
 function shareApp(){ const url=location.origin+location.pathname; const data={title:'OnTheGoGo',text:t('shareTxt'),url};
   if(navigator.share){ navigator.share(data).catch(()=>{}); return; }
   try{ navigator.clipboard.writeText(t('shareTxt')+' '+url).then(()=>toast(t('linkcopied')),()=>prompt('',url)); }catch(e){ prompt('',url); } }
-document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const id=e.target&&e.target.id; if(id==='inAmt') addIncome(); else if(id==='outAmt'||id==='outNote') addOut(); else if(id==='odoIn'){ activeShift()?endShift():startShift(); } else if(id==='payIn') endShift(); else if(id==='esStart'||id==='esEnd'||id==='esHrs'||id==='esPay') saveShift(); });
+document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const id=e.target&&e.target.id; if(id==='inAmt') addIncome(); else if(id==='outAmt'||id==='outNote') addOut(); else if(id==='odoIn'){ activeShift()?endShift():startShift(); } else if(id==='payIn'||id==='tipIn') endShift(); else if(id==='esStart'||id==='esEnd'||id==='esHrs'||id==='esPay'||id==='esTip') saveShift(); });
 function removeEntry(kind,id){ const i=S[kind].findIndex(e=>e.id===id); if(i<0) return; const e=S[kind][i]; if(kind==='out'&&e.debt) S.debt.owed=r2(S.debt.owed+e.amount); S[kind].splice(i,1); save(); render(); }
 function undoEntry(kind,id){ removeEntry(kind,id); toast(t('undone')); }
 function delEntry(kind,id){ if(!confirm(t('del'))) return; removeEntry(kind,id); }
@@ -1128,9 +1150,9 @@ function viewSetup(){
   <div class="credit">${t('credit')}</div>`;
 }
 function exportData(){ S.lastBackup=todayKey(); save(); shareFile('onthegogo-backup-'+todayKey()+'.json',new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),'application/json'); }
-function importData(input){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.piles) throw 0; if(confirm(t('replaceQ'))){ S=Object.assign(structuredClone(DEFAULTS),d); ['piles','sources','goals','goalLog','income','out','off','shifts'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=structuredClone(DEFAULTS[k]); }); if(!S.piles.length) S.piles=structuredClone(DEFAULTS.piles); if(!Array.isArray(S.dayTargets)||S.dayTargets.length!==7) S.dayTargets=DEFAULTS.dayTargets.slice(); if(!S.debt||typeof S.debt!=='object') S.debt={name:'',owed:0}; S.car=Object.assign({mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.76},S.car||{}); S.plan=S.plan||{}; S.checks=S.checks||{}; editing=null; outTag=null; src=null; S.v=Math.min(S.v||2,S.v>=3?S.v:2); migrate(); save(); render(); } }catch(e){ alert(t('notbk')); } }; r.readAsText(f); }
+function importData(input){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.piles) throw 0; if(confirm(t('replaceQ'))){ S=Object.assign(structuredClone(DEFAULTS),d); ['piles','sources','goals','goalLog','income','out','off','shifts'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=structuredClone(DEFAULTS[k]); }); if(!S.piles.length) S.piles=structuredClone(DEFAULTS.piles); if(!Array.isArray(S.dayTargets)||S.dayTargets.length!==7) S.dayTargets=DEFAULTS.dayTargets.slice(); if(!S.debt||typeof S.debt!=='object') S.debt={name:'',owed:0}; S.car=Object.assign({mpg:30,gas:3.25,oilEvery:5000,lastOil:0,rate:1.5,homeRate:1,irs:0.765},S.car||{}); S.plan=S.plan||{}; S.checks=S.checks||{}; editing=null; outTag=null; src=null; S.v=Math.min(S.v||2,S.v>=3?S.v:2); migrate(); save(); render(); } }catch(e){ alert(t('notbk')); } }; r.readAsText(f); }
 
-const KEEP=['payIn','psPay','esDate','esStart','esEnd','esHrs','esPay','odoIn','ocPay','ocMi','psDate','psStart','psEnd','psHrs','oilIn','inAmt','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
+const KEEP=['payIn','tipIn','psTip','esTip','psPay','esDate','esStart','esEnd','esHrs','esPay','odoIn','ocPay','ocMi','psDate','psStart','psEnd','psHrs','oilIn','inAmt','outAmt','outNote','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
 function grab(){ const m={}; KEEP.forEach(id=>{ const e=document.getElementById(id); if(e) m[id]=e.type==='checkbox'?e.checked:e.value; }); document.querySelectorAll('[id^="g_"]').forEach(e=>m[e.id]=e.value); return m; }
 function restore(m){ for(const id in m){ const e=document.getElementById(id); if(!e) continue; if(e.type==='checkbox') e.checked=m[id]; else if(m[id]!=='') e.value=m[id]; } }
 function render(){

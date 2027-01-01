@@ -111,7 +111,7 @@ async def main():
         r['fund_hidden_no_link']= 'GPS Fund' not in await pg.inner_text('#app')
         # migration from old shape
         await pg.evaluate("const o=JSON.parse(localStorage.getItem('otgg1'));o.v=3;delete o.shifts;delete o.car;localStorage.setItem('otgg1',JSON.stringify(o));S=load();migrate()")
-        r['migrate_v4']= await pg.evaluate("S.v===4 && Array.isArray(S.shifts) && S.car.rate===1.5")
+        r['migrate_v4']= await pg.evaluate("S.v===5 && S.car.irs===0.765 && Array.isArray(S.shifts) && S.car.rate===1.5")
         await pg.evaluate("tab='drive';render()")
         await pg.evaluate("setLang('es');render()"); r['drive_es']= 'Manejo' in await pg.inner_text('nav')
         await pg.evaluate("setLang('en');tab='today';S.shifts.push({id:'a1',date:todayKey(),s:5,e:null,t0:Date.now(),t1:null,hrs:null,apps:[]});save();render()")
@@ -163,6 +163,20 @@ async def main():
         await pg.click('text=Let\'s go')
         r['wizard_applied']= await pg.evaluate("S.picked && S.sources.join()==='DoorDash,Spark,Veho,Other' && S.car.gas===3.59 && S.piles.some(p=>p.name==='Car upkeep')")
         await pg.click('.btn:has-text("Start")'); r['start_goes_to_drive']= await pg.evaluate("tab==='drive'")
+        # tips + 2027
+        r['irs_2027']= await pg.evaluate("irsRate('2027-01-01')===0.765 && irsRate('2026-12-31')===0.76 && irsRate('2026-06-30')===0.725")
+        await pg.evaluate("S.shifts=[];S.income=[];S.tipYr={};taxYr=null;tab='drive';save();render()")
+        await pg.fill('#odoIn','5000'); await pg.click('text=Start shift'); await pg.fill('#odoIn','5050'); await pg.fill('#payIn','100'); await pg.fill('#tipIn','150'); await pg.click('text=End shift')
+        r['tips_over_pay_blocked']= await pg.evaluate("!!activeShift()")
+        await pg.fill('#tipIn','60'); await pg.click('text=End shift')
+        r['tips_saved_not_double']= await pg.evaluate("shTip(S.shifts[0])===60 && shPay(S.shifts[0])===100 && S.income.length===1")
+        r['tips_row']= '$60' in await pg.inner_text('#tipRow')
+        await pg.click('#tipRow'); r['tips_sheet']= '25,000' in await pg.inner_text('#sheet'); await pg.screenshot(path='/tmp/tips_sheet.png'); await pg.click('#sheet .btn:has-text("Got it")')
+        await pg.evaluate("window.prompt=()=> '31,000';setYearTips()"); r['tips_typed_total']= await pg.evaluate("yearTips(taxYear())===31000")
+        await pg.evaluate("window.prompt=()=> '';setYearTips()"); r['tips_back_to_shifts']= await pg.evaluate("yearTips(taxYear())===60")
+        r['january_keeps_last_year']= await pg.evaluate("(()=>{const y=S.shifts[0].date.slice(0,4),n=String(+y+1);taxYr=null;return taxYear(n+'-01-02')===y&&taxYear(n+'-05-01')===n})()")
+        await pg.evaluate("S.lang='es';render()"); r['tips_es']= 'Propinas en' in await pg.inner_text('#tipRow'); await pg.evaluate("S.lang='en';render()")
+        await pg.evaluate("document.getElementById('taxYrSw').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(1500); await pg.screenshot(path='/tmp/tips_card.png')
         r['errors']=errs
         print(json.dumps(r,indent=1)); await b.close()
         bad=[k for k,v in r.items() if v is False]
